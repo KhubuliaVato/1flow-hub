@@ -6,7 +6,8 @@
         Icon="pack://application:,,,/assets/app.ico"
         Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource UI}" FontSize="13" Foreground="{StaticResource Text}"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Auto">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="64" ResizeBorderThickness="6" GlassFrameThickness="-1"

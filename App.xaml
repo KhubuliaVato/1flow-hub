@@ -41,7 +41,8 @@
         <v:InvertBoolToVisibility x:Key="NotB2V"/>
 
         <Style TargetType="TextBlock">
-            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
         </Style>
 
         <!-- ───────── text roles ───────── -->
