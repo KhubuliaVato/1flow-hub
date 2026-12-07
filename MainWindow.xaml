@@ -51,7 +51,7 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,52,0">
                     <Image Source="pack://application:,,,/assets/app.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Margin="12,0,0,0" VerticalAlignment="Center">
-                        <Run Text="1Flow" FontSize="17" FontWeight="SemiBold"/><Run Text="  HUB" FontSize="11" Foreground="{StaticResource Muted}"/>
+                        <Run Text="1Flow" FontSize="17" FontWeight="SemiBold"/><Run Text="  HUB" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Azure}"/>
                     </TextBlock>
                 </StackPanel>
 
@@ -144,17 +144,27 @@
         <!-- ═════════════ intro ═════════════ -->
         <Grid x:Name="Splash" Background="{StaticResource Bg}">
             <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Grid Width="88" Height="88" Margin="0,-34,0,0" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Rectangle x:Name="SplashFrame" Stroke="Transparent" StrokeThickness="1.5" StrokeDashArray="230 230" StrokeDashOffset="230"/>
-                    <Image x:Name="SplashOne" Source="pack://application:,,,/assets/app.png" Width="104" Height="104" Opacity="0"
+                <Grid Width="260" Height="260" Margin="0,-56,0,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse x:Name="SplashFrame" Stroke="Transparent" StrokeThickness="0" Width="1" Height="1"/>
+                    <!-- soft azure light behind the mark -->
+                    <Ellipse Width="260" Height="260" Opacity="0.5">
+                        <Ellipse.CacheMode><BitmapCache/></Ellipse.CacheMode>
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#664DB5FF" Offset="0"/>
+                                <GradientStop Color="#00000000" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Image x:Name="SplashOne" Source="pack://application:,,,/assets/app.png" Width="132" Height="132" Opacity="0"
                            RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5">
                         <Image.RenderTransform><ScaleTransform x:Name="SplashOneScale" ScaleX="0.7" ScaleY="0.7"/></Image.RenderTransform>
                     </Image>
                 </Grid>
-                <StackPanel x:Name="SplashName" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,92,0,0" Opacity="0">
+                <StackPanel x:Name="SplashName" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,150,0,0" Opacity="0">
                     <StackPanel.RenderTransform><TranslateTransform x:Name="SplashNameY" Y="14"/></StackPanel.RenderTransform>
                     <TextBlock Text="1Flow" FontSize="22" FontWeight="SemiBold"/>
-                    <TextBlock Text="  HUB" FontSize="13" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                    <TextBlock Text="  HUB" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Azure}" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
                 </StackPanel>
             </Grid>
         </Grid>

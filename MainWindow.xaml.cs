@@ -97,8 +97,7 @@ public partial class MainWindow : Window
     private void PlayIntro()
     {
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        SplashFrame.BeginAnimation(Shape.StrokeDashOffsetProperty, new DoubleAnimation(230, 0, TimeSpan.FromMilliseconds(950)) { EasingFunction = ease });
-        SplashOne.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { BeginTime = TimeSpan.FromMilliseconds(560), EasingFunction = ease });
+                SplashOne.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { BeginTime = TimeSpan.FromMilliseconds(560), EasingFunction = ease });
         SplashOneScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.7, 1, TimeSpan.FromMilliseconds(800)) { BeginTime = TimeSpan.FromMilliseconds(560), EasingFunction = new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut } });
         SplashOneScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.7, 1, TimeSpan.FromMilliseconds(800)) { BeginTime = TimeSpan.FromMilliseconds(560), EasingFunction = new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut } });
         SplashName.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { BeginTime = TimeSpan.FromMilliseconds(820), EasingFunction = ease });

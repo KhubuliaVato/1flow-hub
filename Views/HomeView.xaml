@@ -43,7 +43,7 @@
                     <Border.CacheMode><BitmapCache/></Border.CacheMode>
                     <Border.Background>
                         <RadialGradientBrush Center="0.0,1.0" GradientOrigin="0.0,1.0" RadiusX="0.55" RadiusY="0.8">
-                            <GradientStop Color="#22C8A96B" Offset="0"/>
+                            <GradientStop Color="#294DB5FF" Offset="0"/>
                             <GradientStop Color="#00000000" Offset="1"/>
                         </RadialGradientBrush>
                     </Border.Background>

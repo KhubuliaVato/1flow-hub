@@ -20,6 +20,7 @@
         <SolidColorBrush x:Key="Ivory" Color="#ECE7DC"/>
         <SolidColorBrush x:Key="Ink" Color="#0B0B0C"/>
         <SolidColorBrush x:Key="Accent" Color="#C8A96B"/>
+        <SolidColorBrush x:Key="Azure" Color="#4DB5FF"/>
         <SolidColorBrush x:Key="AccentText" Color="#D8BC82"/>
         <SolidColorBrush x:Key="Ok" Color="#7FB88A"/>
         <SolidColorBrush x:Key="Warn" Color="#D6A85C"/>
@@ -631,7 +632,14 @@
                     <ControlTemplate TargetType="ProgressBar">
                         <Grid>
                             <Border x:Name="PART_Track" Background="#26262B"/>
-                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}"/>
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#C8A96B" Offset="0"/>
+                                        <GradientStop Color="#4DB5FF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
                         </Grid>
                     </ControlTemplate>
                 </Setter.Value>
