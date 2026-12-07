@@ -62,6 +62,54 @@ public partial class HomeView : UserControl
         };
         HeroRoot.MouseLeave += (_, _) => { _tx = 0; _ty = 0; };
         CompositionTarget.Rendering += OnFrame;
+
+        Tiles.PreviewMouseMove += (_, e) =>
+        {
+            var app = AppUnder(e.OriginalSource as DependencyObject);
+            if (!ReferenceEquals(app, _introApp)) { if (app != null) OpenIntro(app); else CloseIntro(); }
+        };
+        Tiles.MouseLeave += (_, _) => CloseIntro();
+    }
+
+    // ───────────────────────── tile intro ─────────────────────────
+    private AppVM? _introApp;
+
+    private AppVM? AppUnder(DependencyObject? d)
+    {
+        while (d != null && !ReferenceEquals(d, Tiles))
+        {
+            if (d is FrameworkElement { DataContext: AppVM a }) return a;
+            d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+        }
+        return null;
+    }
+
+    private void OpenIntro(AppVM app)
+    {
+        _introApp = app;
+        var c = app.AccentColor;
+        IntroVeil.Background = new LinearGradientBrush(new GradientStopCollection
+        {
+            new(Color.FromArgb(0xF6, 0x09, 0x09, 0x0A), 0),
+            new(Color.FromArgb(0xF2, (byte)(c.R / 7), (byte)(c.G / 7), (byte)(c.B / 7)), 1),
+        }, new Point(0, 0), new Point(1, 1));
+        Intro.AppName = app.Name; Intro.Accent = c; Intro.AppId = app.Id;
+        IntroVeil.Visibility = Visibility.Visible;
+        IntroVeil.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(320)));
+        Intro.Preview();
+    }
+
+    /// <summary>Snapshot tool: pretend the mouse rests on tile n.</summary>
+    public void TestIntro(int n) { if (_vm != null && n < _vm.HomeApps.Count) OpenIntro(_vm.HomeApps[n]); }
+
+    private void CloseIntro()
+    {
+        if (_introApp == null) return;
+        _introApp = null;
+        Intro.Close();
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(260));
+        fade.Completed += (_, _) => { if (_introApp == null) IntroVeil.Visibility = Visibility.Collapsed; };
+        IntroVeil.BeginAnimation(OpacityProperty, fade);
     }
 
     private void Detach()
@@ -114,7 +162,7 @@ public partial class HomeView : UserControl
     // ───────────────────────── rotation ─────────────────────────
     private void OnTick()
     {
-        if (_vm == null || !IsVisible || _vm.HasDetails || _vm.HeroPool.Count < 2 || _swapping) { RestartStage(); return; }
+        if (_vm == null || !IsVisible || _introApp != null || _vm.HasDetails || _vm.HeroPool.Count < 2 || _swapping) { RestartStage(); return; }
         int i = _vm.HeroPool.IndexOf(_vm.Hero!);
         SwapTo(_vm.HeroPool[(i + 1) % _vm.HeroPool.Count]);
     }

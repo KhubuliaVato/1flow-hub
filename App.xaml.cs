@@ -84,18 +84,17 @@ public partial class App : Application
             await Task.Delay(wait);   // let icons load and entrance animations finish
             if (e.Args.FirstOrDefault(a => a.StartsWith("--hovertile="))?[12..] is { } ht && int.TryParse(ht, out var hi))
             {
-                var intros = new List<OneFlowHub.Controls.TileIntro>();
+                OneFlowHub.Views.HomeView? home = null;
                 void Walk(System.Windows.DependencyObject d)
                 {
-                    for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+                    for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d) && home == null; i++)
                     {
                         var ch = System.Windows.Media.VisualTreeHelper.GetChild(d, i);
-                        if (ch is OneFlowHub.Controls.TileIntro ti) intros.Add(ti);
-                        Walk(ch);
+                        if (ch is OneFlowHub.Views.HomeView hv) home = hv; else Walk(ch);
                     }
                 }
                 Walk(_window);
-                if (hi < intros.Count) intros[hi].Preview();
+                home?.TestIntro(hi);
                 await Task.Delay(2600);
             }
             SaveSnapshot(_window, snapshot);

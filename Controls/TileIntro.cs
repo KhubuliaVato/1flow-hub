@@ -44,6 +44,9 @@ public sealed class TileIntro : UserControl
     private readonly List<FrameworkElement> _items = new();
     private bool _hooked;
 
+    /// <summary>Hosted by a page (opened from code) instead of sitting inside a tile.</summary>
+    public bool Hosted { get; set; }
+
     public TileIntro()
     {
         IsHitTestVisible = false;
@@ -56,7 +59,7 @@ public sealed class TileIntro : UserControl
     // follow the tile this overlay sits in
     private void Hook()
     {
-        if (_hooked) return;
+        if (_hooked || Hosted) return;
         DependencyObject? p = this;
         for (int i = 0; i < 12 && p != null; i++)
         {
@@ -89,7 +92,7 @@ public sealed class TileIntro : UserControl
         var copy = Texts.TryGetValue(AppId, out var c) ? c
             : new Copy("გაიცანი " + AppName, new[] { AppName, "Fast", "Simple", "Free", "Modern", "1Flow" }, new[] { "მარტივი", "სწრაფი", "ახალი" });
 
-        _g.Background = new LinearGradientBrush(new GradientStopCollection { new(Color.FromArgb(0xF2, 0x0E, 0x0E, 0x10), 0), new(Color.FromArgb(0xF2, (byte)(Accent.R / 6), (byte)(Accent.G / 6), (byte)(Accent.B / 6)), 1) },
+        if (!Hosted) _g.Background = new LinearGradientBrush(new GradientStopCollection { new(Color.FromArgb(0xF2, 0x0E, 0x0E, 0x10), 0), new(Color.FromArgb(0xF2, (byte)(Accent.R / 6), (byte)(Accent.G / 6), (byte)(Accent.B / 6)), 1) },
             new Point(0, 0), new Point(1, 1));
 
         void Word(string text, FontFamily f, double size, FontWeight w, FontStyle st, Brush fg, double op, double rot,
@@ -143,6 +146,8 @@ public sealed class TileIntro : UserControl
 
     /// <summary>Opens the intro without a mouse (used by the snapshot tool).</summary>
     public void Preview() => Show();
+
+    public void Close() => Hide();
 
     private void Show()
     {
