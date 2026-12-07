@@ -49,10 +49,7 @@
 
                 <!-- brand -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,52,0">
-                    <Border Width="28" Height="28" BorderBrush="{StaticResource Accent}" BorderThickness="1">
-                        <TextBlock Text="1" FontSize="16" FontWeight="Light" Foreground="{StaticResource Accent}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <Image Source="pack://application:,,,/assets/app.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Margin="12,0,0,0" VerticalAlignment="Center">
                         <Run Text="1Flow" FontSize="17" FontWeight="SemiBold"/><Run Text="  HUB" FontSize="11" Foreground="{StaticResource Muted}"/>
                     </TextBlock>
@@ -148,11 +145,11 @@
         <Grid x:Name="Splash" Background="{StaticResource Bg}">
             <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Grid Width="88" Height="88" Margin="0,-34,0,0" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Rectangle x:Name="SplashFrame" Stroke="{StaticResource Accent}" StrokeThickness="1.5" StrokeDashArray="230 230" StrokeDashOffset="230"/>
-                    <TextBlock x:Name="SplashOne" Text="1" FontSize="50" FontWeight="ExtraLight" Foreground="{StaticResource Accent}" Opacity="0"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-                        <TextBlock.RenderTransform><ScaleTransform x:Name="SplashOneScale" ScaleX="0.7" ScaleY="0.7"/></TextBlock.RenderTransform>
-                    </TextBlock>
+                    <Rectangle x:Name="SplashFrame" Stroke="Transparent" StrokeThickness="1.5" StrokeDashArray="230 230" StrokeDashOffset="230"/>
+                    <Image x:Name="SplashOne" Source="pack://application:,,,/assets/app.png" Width="104" Height="104" Opacity="0"
+                           RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5">
+                        <Image.RenderTransform><ScaleTransform x:Name="SplashOneScale" ScaleX="0.7" ScaleY="0.7"/></Image.RenderTransform>
+                    </Image>
                 </Grid>
                 <StackPanel x:Name="SplashName" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,92,0,0" Opacity="0">
                     <StackPanel.RenderTransform><TranslateTransform x:Name="SplashNameY" Y="14"/></StackPanel.RenderTransform>
