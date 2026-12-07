@@ -8,6 +8,9 @@ namespace OneFlowHub;
 
 public partial class App : Application
 {
+    /// <summary>true for snapshot runs and tray starts: no intro animation.</summary>
+    public static bool SkipIntro { get; private set; }
+
     private Mutex? _single;
     private EventWaitHandle? _showSignal;
     private Tray? _tray;
@@ -38,6 +41,7 @@ public partial class App : Application
         // dev switch: --catalog=<local file or url> (not saved)
         var catArg = e.Args.FirstOrDefault(a => a.StartsWith("--catalog="));
         if (catArg != null) settings.CatalogUrl = catArg[10..];
+        SkipIntro = e.Args.Any(a => a.StartsWith("--snapshot=") || a == "--tray") && !e.Args.Contains("--intro");
         _vm = new MainVM(settings);
         _window = new MainWindow(_vm);
 
@@ -66,6 +70,7 @@ public partial class App : Application
         foreach (var a in e.Args)
         {
             if (a.StartsWith("--page=") && int.TryParse(a[7..], out var pg)) _vm.Page = pg;
+            if (a.StartsWith("--hero=")) _vm.SetHero(_vm.Apps.FirstOrDefault(x => x.Id == a[7..]));
             if (a.StartsWith("--details="))
             {
                 var app = _vm.Apps.FirstOrDefault(x => x.Id == a[10..]);
@@ -75,7 +80,8 @@ public partial class App : Application
 
         if (snapshot != null)
         {
-            await Task.Delay(3500);   // let icons load and entrance animations finish
+            int wait = int.TryParse(e.Args.FirstOrDefault(a => a.StartsWith("--snapdelay="))?[12..], out var w) ? w : 3500;
+            await Task.Delay(wait);   // let icons load and entrance animations finish
             SaveSnapshot(_window, snapshot);
             Shutdown();
         }

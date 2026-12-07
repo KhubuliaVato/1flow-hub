@@ -3,8 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:OneFlowHub.Views"
              xmlns:vm="clr-namespace:OneFlowHub.ViewModels"
-             xmlns:m="clr-namespace:OneFlowHub.Core">
-    <!-- one screen, no scrolling: the showcase takes whatever height is left above the app tiles -->
+             xmlns:m="clr-namespace:OneFlowHub.Core"
+             xmlns:c="clr-namespace:OneFlowHub.Controls">
+    <!-- one screen, no scrolling. The showcase rotates through the apps; its light takes each app's own colour. -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -13,26 +14,27 @@
 
         <!-- ═════════════ showcase ═════════════ -->
         <Grid Visibility="{Binding HasHero, Converter={StaticResource B2V}}">
-            <Grid DataContext="{Binding Hero}" ClipToBounds="True">
+            <Grid x:Name="HeroRoot" DataContext="{Binding Hero}" ClipToBounds="True" Background="Transparent">
                 <Grid.Triggers>
                     <EventTrigger RoutedEvent="FrameworkElement.Loaded">
                         <BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                            <DoubleAnimation Storyboard.TargetName="Ambient" Storyboard.TargetProperty="Opacity" From="0.36" To="0.56" Duration="0:0:7">
+                            <DoubleAnimation Storyboard.TargetName="Ambient" Storyboard.TargetProperty="Opacity" From="0.36" To="0.58" Duration="0:0:7">
                                 <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
-                            <DoubleAnimation Storyboard.TargetName="Float" Storyboard.TargetProperty="Y" From="0" To="-14" Duration="0:0:5">
+                            <DoubleAnimation Storyboard.TargetName="Float" Storyboard.TargetProperty="Y" From="0" To="-16" Duration="0:0:5">
                                 <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard></BeginStoryboard>
                     </EventTrigger>
                 </Grid.Triggers>
 
-                <!-- ambient light in the app's own colour -->
+                <!-- light in the app's colour (parallax layer, rasterised once) -->
                 <Border x:Name="Ambient" Opacity="0.42">
                     <Border.CacheMode><BitmapCache/></Border.CacheMode>
+                    <Border.RenderTransform><TranslateTransform x:Name="AmbientShift"/></Border.RenderTransform>
                     <Border.Background>
-                        <RadialGradientBrush Center="0.86,0.34" GradientOrigin="0.86,0.34" RadiusX="0.62" RadiusY="0.95">
-                            <GradientStop Color="{Binding AccentColor}" Offset="0"/>
+                        <RadialGradientBrush Center="0.86,0.34" GradientOrigin="0.86,0.34" RadiusX="0.66" RadiusY="1.0">
+                            <GradientStop x:Name="AmbStop" Color="#C8A96B" Offset="0"/>
                             <GradientStop Color="#00000000" Offset="1"/>
                         </RadialGradientBrush>
                     </Border.Background>
@@ -67,20 +69,35 @@
                     </Border.Background>
                 </Border>
 
-                <!-- icon scales down on short windows -->
-                <Viewbox MaxWidth="290" MaxHeight="290" HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,96,150,28"
-                         m:Motion.Enter="True" m:Motion.EnterDelay="120">
-                    <Grid Width="290" Height="290">
-                        <Grid.Effect>
-                            <DropShadowEffect Color="{Binding AccentColor}" BlurRadius="90" ShadowDepth="0" Opacity="0.5"/>
-                        </Grid.Effect>
-                        <Grid.RenderTransform><TranslateTransform x:Name="Float"/></Grid.RenderTransform>
-                        <v:AppIconTile/>
+                <!-- the icon: parallax -> float -> entrance, each on its own layer -->
+                <Viewbox MaxWidth="300" MaxHeight="300" HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,96,150,64">
+                    <Grid Width="300" Height="300">
+                        <Grid.RenderTransform><TranslateTransform x:Name="IconShift"/></Grid.RenderTransform>
+                        <Grid x:Name="HeroIcon" RenderTransformOrigin="0.5,0.5">
+                            <Grid.Effect>
+                                <DropShadowEffect x:Name="IconGlow" Color="#C8A96B"
+                                                  BlurRadius="90" ShadowDepth="0" Opacity="0.55"/>
+                            </Grid.Effect>
+                            <Grid.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="IconScale"/>
+                                    <RotateTransform x:Name="IconRot"/>
+                                    <TranslateTransform x:Name="Float"/>
+                                </TransformGroup>
+                            </Grid.RenderTransform>
+                            <Grid Margin="5">
+                                <v:AppIconTile/>
+                            </Grid>
+                        </Grid>
                     </Grid>
                 </Viewbox>
 
-                <StackPanel VerticalAlignment="Center" Margin="48,56,520,6" m:Motion.Enter="True">
-                    <StackPanel Orientation="Horizontal">
+                <!-- text -->
+                <StackPanel x:Name="HeroText" VerticalAlignment="Center" Margin="48,56,520,52">
+                    <StackPanel.RenderTransform><TranslateTransform x:Name="TextShift"/></StackPanel.RenderTransform>
+
+                    <StackPanel x:Name="HeroEyebrow" Orientation="Horizontal">
+                        <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
                         <Border Background="{StaticResource Accent}" Padding="10,4">
                             <TextBlock Text="{Binding LatestVersionText}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Ink}"/>
                         </Border>
@@ -89,17 +106,33 @@
                         <TextBlock Text="{Binding UpdatedText}" Style="{StaticResource Hint}" FontSize="12.5" Margin="14,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <TextBlock Text="{Binding Name}" FontSize="64" FontWeight="ExtraLight" LineHeight="66" TextWrapping="Wrap" Margin="0,16,0,0"/>
+                    <StackPanel x:Name="HeroPrefix" Orientation="Horizontal" Margin="0,22,0,0" Visibility="{Binding HasNamePrefix, Converter={StaticResource B2V}}">
+                        <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+                        <Rectangle Width="22" Height="1" Fill="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="{Binding NamePrefix}" FontSize="15" FontWeight="Medium" Foreground="{StaticResource Accent}"/>
+                    </StackPanel>
 
-                    <TextBlock Text="{Binding LatestSummary}" FontSize="15.5" LineHeight="25" Margin="0,16,0,24" Foreground="#BDBAB3"
-                               TextWrapping="Wrap" MaxHeight="75" TextTrimming="CharacterEllipsis"/>
+                    <c:RevealText Text="{Binding NameMain}" FontSize="76" FontWeight="ExtraLight" Foreground="{StaticResource Text}"
+                                  FontFamily="{StaticResource UI}" LineSpacing="78" Delay="120" Margin="-3,2,0,0"/>
 
-                    <StackPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource Pill}" Content="{Binding PrimaryText}" MinWidth="170" Padding="24,13" FontSize="14"
+                    <TextBlock x:Name="HeroSummary" Text="{Binding LatestSummary}" FontSize="15.5" LineHeight="25" Margin="0,14,0,26" Foreground="#BDBAB3"
+                               TextWrapping="Wrap" MaxHeight="75" TextTrimming="CharacterEllipsis">
+                        <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
+                    </TextBlock>
+
+                    <StackPanel x:Name="HeroButtons" Orientation="Horizontal">
+                        <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+                        <Button Style="{StaticResource ShinePill}" Content="{Binding PrimaryText}" MinWidth="176" Padding="24,14" FontSize="14"
                                 Background="{Binding PrimaryBrush}" Foreground="{Binding PrimaryForeground}" BorderBrush="{Binding PrimaryBorder}"
                                 Command="{Binding PrimaryCommand}"/>
-                        <Button Style="{StaticResource Ghost}" Content="დეტალები" Margin="12,0,0,0" Padding="24,13" FontSize="14" Command="{Binding OpenCommand}"/>
+                        <Button Style="{StaticResource Ghost}" Content="დეტალები" Margin="12,0,0,0" Padding="24,14" FontSize="14" Command="{Binding OpenCommand}"/>
                     </StackPanel>
+                </StackPanel>
+
+                <!-- timeline: which app is on stage, and when the next one arrives -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="48,0,0,22">
+                    <StackPanel x:Name="Segments" Orientation="Horizontal"/>
+                    <TextBlock x:Name="HeroCounter" Style="{StaticResource Hint}" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 </StackPanel>
             </Grid>
         </Grid>
@@ -110,28 +143,51 @@
 
         <!-- ═════════════ apps ═════════════ -->
         <StackPanel Grid.Row="1" Margin="48,0,40,2" Visibility="{Binding HasHero, Converter={StaticResource B2V}}">
-            <Grid Margin="0,0,0,14" m:Motion.Enter="True" m:Motion.EnterDelay="240">
-                <TextBlock Text="შენი აპლიკაციები" FontSize="15" FontWeight="Medium" VerticalAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock VerticalAlignment="Center" Style="{StaticResource Hint}" FontSize="12">
-                        <Run Text="{Binding Apps.Count, Mode=OneWay}" FontSize="22" FontWeight="ExtraLight" Foreground="{StaticResource Text}"/><Run Text="  პროგრამა"/>
-                    </TextBlock>
-                    <Border Width="1" Height="18" Background="#26FFFFFF" Margin="16,0"/>
-                    <TextBlock VerticalAlignment="Center" Style="{StaticResource Hint}" FontSize="12">
-                        <Run Text="{Binding InstalledCount, Mode=OneWay}" FontSize="22" FontWeight="ExtraLight" Foreground="{StaticResource Text}"/><Run Text="  დაინსტალირებული"/>
-                    </TextBlock>
-                    <Border Width="1" Height="18" Background="#26FFFFFF" Margin="16,0" Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}"/>
-                    <TextBlock VerticalAlignment="Center" Style="{StaticResource Hint}" FontSize="12" Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}">
-                        <Run Text="{Binding UpdateCount, Mode=OneWay}" FontSize="22" FontWeight="ExtraLight" Foreground="{StaticResource Accent}"/><Run Text="  განახლება"/>
-                    </TextBlock>
-                    <Button Style="{StaticResource Ghost}" Content="ყველა →" Margin="16,0,0,0" Padding="12,6" FontSize="12"
+            <Grid Margin="0,0,0,16" m:Motion.Enter="True" m:Motion.EnterDelay="320">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Rectangle Width="6" Height="6" Fill="{StaticResource Accent}" Margin="0,0,12,0"/>
+                    <TextBlock Text="შენი აპლიკაციები" FontSize="15" FontWeight="Medium"/>
+                </StackPanel>
+
+                <Rectangle Grid.Column="1" Height="1" Margin="22,0,22,0" VerticalAlignment="Center">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#2EFFFFFF" Offset="0"/>
+                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock m:Motion.CountTo="{Binding Apps.Count}" FontSize="24" FontWeight="ExtraLight" VerticalAlignment="Center"/>
+                        <TextBlock Text="პროგრამა" Style="{StaticResource Hint}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Border Width="1" Height="18" Background="#26FFFFFF" Margin="18,0"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock m:Motion.CountTo="{Binding InstalledCount}" FontSize="24" FontWeight="ExtraLight" VerticalAlignment="Center"/>
+                        <TextBlock Text="დაინსტალირებული" Style="{StaticResource Hint}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Border Width="1" Height="18" Background="#26FFFFFF" Margin="18,0" Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}"/>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}">
+                        <TextBlock m:Motion.CountTo="{Binding UpdateCount}" FontSize="24" FontWeight="ExtraLight" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                        <TextBlock Text="განახლება" Style="{StaticResource Hint}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource Ghost}" Content="ყველა →" Margin="20,0,0,0" Padding="12,6" FontSize="12"
                             Visibility="{Binding HasMoreApps, Converter={StaticResource B2V}}"
                             Command="{Binding DataContext.PageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="1"/>
-                    <Button Style="{StaticResource Pill}" Content="ყველას განახლება" Margin="16,0,0,0" Padding="14,7" FontSize="12"
+                    <Button Style="{StaticResource Pill}" Content="ყველას განახლება" Margin="20,0,0,0" Padding="14,7" FontSize="12"
                             Background="{StaticResource Accent}" Command="{Binding UpdateAllCommand}"
                             Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}"/>
                 </StackPanel>
             </Grid>
+
             <ItemsControl ItemsSource="{Binding HomeApps}" ItemTemplate="{StaticResource AppCard}" Margin="0,0,-18,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>

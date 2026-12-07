@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 using OneFlowHub.Core;
 using OneFlowHub.ViewModels;
 
@@ -26,9 +27,12 @@ public partial class MainWindow : Window
         }
 
         SourceInitialized += (_, _) => Dwm.Apply(this);
-        Root.Opacity = 0;
-        Loaded += (_, _) => Root.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        if (App.SkipIntro) { Splash.Visibility = Visibility.Collapsed; }
+        else
+        {
+            PagesHost.Visibility = Visibility.Hidden;          // pages enter only after the logo has drawn itself
+            Loaded += (_, _) => PlayIntro();
+        }
         StateChanged += (_, _) => Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
         Closing += OnWindowClosing;
         vm.PropertyChanged += OnVmChanged;
@@ -87,6 +91,29 @@ public partial class MainWindow : Window
         page.Visibility = Visibility.Visible;
         page.BeginAnimation(OpacityProperty,
             new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320)) { BeginTime = TimeSpan.FromMilliseconds(110), EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    // ── intro: the monogram draws itself, the name rises, then the curtain lifts and the pages enter
+    private void PlayIntro()
+    {
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        SplashFrame.BeginAnimation(Shape.StrokeDashOffsetProperty, new DoubleAnimation(230, 0, TimeSpan.FromMilliseconds(950)) { EasingFunction = ease });
+        SplashOne.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { BeginTime = TimeSpan.FromMilliseconds(560), EasingFunction = ease });
+        SplashOneScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.7, 1, TimeSpan.FromMilliseconds(800)) { BeginTime = TimeSpan.FromMilliseconds(560), EasingFunction = new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut } });
+        SplashOneScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.7, 1, TimeSpan.FromMilliseconds(800)) { BeginTime = TimeSpan.FromMilliseconds(560), EasingFunction = new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut } });
+        SplashName.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { BeginTime = TimeSpan.FromMilliseconds(820), EasingFunction = ease });
+        SplashNameY.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(700)) { BeginTime = TimeSpan.FromMilliseconds(820), EasingFunction = ease });
+
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1750) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            PagesHost.Visibility = Visibility.Visible;       // triggers every page's own entrance animation
+            var lift = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(650)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } };
+            lift.Completed += (_, _) => Splash.Visibility = Visibility.Collapsed;
+            Splash.BeginAnimation(OpacityProperty, lift);
+        };
+        timer.Start();
     }
 
     // ── gold indicator glides under the active tab

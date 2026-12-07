@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:OneFlowHub.Views"
              xmlns:vm="clr-namespace:OneFlowHub.ViewModels"
-             xmlns:m="clr-namespace:OneFlowHub.Core">
+             xmlns:m="clr-namespace:OneFlowHub.Core"
+             xmlns:c="clr-namespace:OneFlowHub.Controls">
     <Application.Resources>
 
         <!-- ═════════ "Obsidian" — square, hairline, one champagne accent ═════════ -->
@@ -131,6 +132,95 @@
                                                   TextElement.Foreground="{TemplateBinding Foreground}"/>
                             </Border>
                             <Border x:Name="Hover" Background="White" Opacity="0" IsHitTestVisible="False"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0.11" Duration="0:0:0.16"/>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.28"/>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Sc" Storyboard.TargetProperty="ScaleX" To="0.975" Duration="0:0:0.07"/>
+                                        <DoubleAnimation Storyboard.TargetName="Sc" Storyboard.TargetProperty="ScaleY" To="0.96" Duration="0:0:0.07"/>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ShinePill" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontFamily" Value="{StaticResource UI}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="Background" Value="{StaticResource Ivory}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid RenderTransformOrigin="0.5,0.5" ClipToBounds="True">
+                            <Grid.RenderTransform><ScaleTransform x:Name="Sc"/></Grid.RenderTransform>
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+                            <Border x:Name="Hover" Background="White" Opacity="0" IsHitTestVisible="False"/>
+                            <Border x:Name="Shine" Width="54" HorizontalAlignment="Left" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <TransformGroup>
+                                        <SkewTransform AngleX="-22"/>
+                                        <TranslateTransform x:Name="ShineX" X="-90"/>
+                                    </TransformGroup>
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#00FFFFFF" Offset="0"/>
+                                        <GradientStop Color="#66FFFFFF" Offset="0.5"/>
+                                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Triggers>
+                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                        <BeginStoryboard><Storyboard RepeatBehavior="Forever">
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ShineX" Storyboard.TargetProperty="X" Duration="0:0:5.5">
+                                                <LinearDoubleKeyFrame KeyTime="0:0:2.6" Value="-90"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:3.5" Value="420">
+                                                    <EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseInOut"/></EasingDoubleKeyFrame.EasingFunction>
+                                                </EasingDoubleKeyFrame>
+                                                <LinearDoubleKeyFrame KeyTime="0:0:5.5" Value="420"/>
+                                            </DoubleAnimationUsingKeyFrames>
+                                        </Storyboard></BeginStoryboard>
+                                    </EventTrigger>
+                                </Border.Triggers>
+                            </Border>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -564,7 +654,7 @@
 
         <!-- ═════════ poster tile (Home + Library): tinted by the app's own colour ═════════ -->
         <DataTemplate x:Key="AppCard" DataType="{x:Type vm:AppVM}">
-            <Border Margin="0,0,18,18" Height="258" Cursor="Hand" BorderThickness="1" ClipToBounds="True" m:Motion.Enter="True">
+            <Border Margin="0,0,18,18" Height="258" Cursor="Hand" BorderThickness="1" ClipToBounds="True" m:Motion.Enter="True" m:Motion.Spotlight="True">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                         <GradientStop Color="#151518" Offset="0"/>
@@ -643,6 +733,16 @@
                         </Border.BorderBrush>
                     </Border>
 
+                    <!-- light that follows the cursor -->
+                    <Rectangle x:Name="Spot" Opacity="0" IsHitTestVisible="False">
+                        <Rectangle.Fill>
+                            <RadialGradientBrush Center="0.5,0.4" GradientOrigin="0.5,0.4" RadiusX="0.6" RadiusY="0.8">
+                                <GradientStop Color="#2CFFFFFF" Offset="0"/>
+                                <GradientStop Color="#00FFFFFF" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*"/>
@@ -662,10 +762,30 @@
                             </Border>
 
                             <StackPanel VerticalAlignment="Bottom" Margin="24,0,20,18">
-                                <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding NamePrefix}" FontSize="11" FontWeight="Medium" Foreground="{StaticResource Accent}" Margin="0,0,0,2"
+                                           Visibility="{Binding HasNamePrefix, Converter={StaticResource B2V}}"/>
+                                <TextBlock Text="{Binding NameMain}" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
                                     <TextBlock Text="{Binding BadgeGlyph}" FontFamily="{StaticResource Icons}" FontSize="11" Foreground="{Binding BadgeForeground}"
-                                               VerticalAlignment="Center" Margin="0,1,8,0"/>
+                                               VerticalAlignment="Center" Margin="0,1,8,0" RenderTransformOrigin="0.5,0.5">
+                                        <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                                                        <DataTrigger.EnterActions>
+                                                            <BeginStoryboard Name="BobSb"><Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="1.5" To="-2.5" Duration="0:0:0.7">
+                                                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                            </Storyboard></BeginStoryboard>
+                                                        </DataTrigger.EnterActions>
+                                                        <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="BobSb"/></DataTrigger.ExitActions>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                     <TextBlock Text="{Binding BadgeText}" FontSize="12.5" Foreground="{Binding BadgeForeground}" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </StackPanel>

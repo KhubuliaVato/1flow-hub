@@ -49,6 +49,7 @@ public sealed class MainVM : Bindable
     public ObservableCollection<FeedItem> Feed { get; } = new();
     public ObservableCollection<AppVM> Installed { get; } = new();
     public ObservableCollection<AppVM> HomeApps { get; } = new();
+    public ObservableCollection<AppVM> HeroPool { get; } = new();
     public bool HasMoreApps => Apps.Count > 5;
     public ObservableCollection<AppVM> Pending { get; } = new();
     public ObservableCollection<FeedItem> Recent { get; } = new();
@@ -128,6 +129,7 @@ public sealed class MainVM : Bindable
     // hero (featured = most recently published release)
     public AppVM? Hero { get => _hero; private set { if (Set(ref _hero, value)) Raise(nameof(HasHero)); } }
     public bool HasHero => _hero != null;
+    public void SetHero(AppVM? app) { if (app != null) Hero = app; }
 
     // status
     public int UpdateCount => Apps.Count(a => a.HasUpdate);
@@ -286,7 +288,10 @@ public sealed class MainVM : Bindable
         foreach (var f in Feed.Take(3)) Recent.Add(f);
         Raise(nameof(HasFeed));
 
-        Hero = Apps.Where(a => a.Latest != null).OrderByDescending(a => a.Latest!.Published).FirstOrDefault() ?? Apps.FirstOrDefault();
+        HeroPool.Clear();
+        foreach (var a in Apps.Where(a => a.Latest != null).OrderByDescending(a => a.Latest!.Published).Take(4)) HeroPool.Add(a);
+        if (HeroPool.Count == 0 && Apps.Count > 0) HeroPool.Add(Apps[0]);
+        if (_hero == null || !HeroPool.Contains(_hero)) Hero = HeroPool.FirstOrDefault();
         RaiseStatus();
     }
 

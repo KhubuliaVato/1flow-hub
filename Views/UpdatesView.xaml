@@ -3,12 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:OneFlowHub.Views"
              xmlns:vm="clr-namespace:OneFlowHub.ViewModels"
-             xmlns:m="clr-namespace:OneFlowHub.Core">
+             xmlns:m="clr-namespace:OneFlowHub.Core"
+             xmlns:c="clr-namespace:OneFlowHub.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="48,96,40,60" MaxWidth="1000" HorizontalAlignment="Left">
 
             <Grid Margin="0,0,0,34">
-                <TextBlock Text="განახლებები" FontSize="46" FontWeight="ExtraLight" VerticalAlignment="Bottom"/>
+                <c:RevealText Text="განახლებები" FontSize="48" FontWeight="ExtraLight" Foreground="{StaticResource Text}" FontFamily="{StaticResource UI}" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="-2,0,0,0"/>
                 <Button Style="{StaticResource Pill}" Content="ყველას განახლება" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="20,11"
                         Background="{StaticResource Accent}" Command="{Binding UpdateAllCommand}"
                         Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}"/>

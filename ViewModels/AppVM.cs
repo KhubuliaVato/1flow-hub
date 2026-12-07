@@ -66,6 +66,10 @@ public sealed class AppVM : Bindable
                                : "";
     public bool HasStageNote => IsSoon || IsBeta;
     public string Name => Entry.Name;
+    /// <summary>"1Flow" shown as a small eyebrow above the product name.</summary>
+    public string NamePrefix => Entry.Name.StartsWith("1Flow ", StringComparison.OrdinalIgnoreCase) ? "1Flow" : "";
+    public string NameMain => NamePrefix.Length > 0 ? Entry.Name[6..] : Entry.Name;
+    public bool HasNamePrefix => NamePrefix.Length > 0;
     public string Description => Entry.Description;
     public string Glyph => string.IsNullOrWhiteSpace(Entry.IconText) ? Name[..1].ToUpperInvariant() : Entry.IconText!;
     public Color AccentFrom { get; }
