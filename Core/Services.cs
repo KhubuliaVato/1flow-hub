@@ -21,7 +21,14 @@ public sealed class AppSettings
     public string HubRepo { get; set; } = "1flow-hub";
     public string HubAsset { get; set; } = "1FlowHub.zip";
 
-    public static AppSettings Load() => Json.TryReadFile<AppSettings>(Paths.SettingsFile) ?? new AppSettings();
+    public static AppSettings Load()
+    {
+        var s = Json.TryReadFile<AppSettings>(Paths.SettingsFile) ?? new AppSettings();
+        // the HUB's own release source is not a user setting: never let an old saved value (e.g. the catalog repo) pin it
+        var d = new AppSettings();
+        s.HubOwner = d.HubOwner; s.HubRepo = d.HubRepo; s.HubAsset = d.HubAsset;
+        return s;
+    }
     public void Save() => Json.TryWriteFile(Paths.SettingsFile, this);
 
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
