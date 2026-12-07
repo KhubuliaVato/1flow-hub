@@ -773,6 +773,7 @@
                                     <TextBlock Text="{Binding BadgeText}" FontSize="12.5" Foreground="{Binding BadgeForeground}" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </StackPanel>
+                            <c:TileIntro AppId="{Binding Id}" Accent="{Binding AccentColor}" AppName="{Binding Name}"/>
                         </Grid>
 
                         <!-- footer: a slightly lighter band, no lines -->

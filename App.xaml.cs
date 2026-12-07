@@ -82,6 +82,22 @@ public partial class App : Application
         {
             int wait = int.TryParse(e.Args.FirstOrDefault(a => a.StartsWith("--snapdelay="))?[12..], out var w) ? w : 3500;
             await Task.Delay(wait);   // let icons load and entrance animations finish
+            if (e.Args.FirstOrDefault(a => a.StartsWith("--hovertile="))?[12..] is { } ht && int.TryParse(ht, out var hi))
+            {
+                var intros = new List<OneFlowHub.Controls.TileIntro>();
+                void Walk(System.Windows.DependencyObject d)
+                {
+                    for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+                    {
+                        var ch = System.Windows.Media.VisualTreeHelper.GetChild(d, i);
+                        if (ch is OneFlowHub.Controls.TileIntro ti) intros.Add(ti);
+                        Walk(ch);
+                    }
+                }
+                Walk(_window);
+                if (hi < intros.Count) intros[hi].Preview();
+                await Task.Delay(2600);
+            }
             SaveSnapshot(_window, snapshot);
             Shutdown();
         }
