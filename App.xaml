@@ -22,7 +22,8 @@
         <SolidColorBrush x:Key="Ok" Color="#7FB88A"/>
         <SolidColorBrush x:Key="Warn" Color="#D6A85C"/>
         <SolidColorBrush x:Key="Danger" Color="#E0746C"/>
-        <FontFamily x:Key="UI">Segoe UI, Sylfaen</FontFamily>
+        <!-- FiraGO (SIL OFL): Georgian + Latin drawn together; files live in assets/fonts -->
+        <FontFamily x:Key="UI">pack://application:,,,/assets/fonts/#FiraGO, Segoe UI, Sylfaen</FontFamily>
         <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
         <!-- light-catching top edge: the quiet trick that makes flat dark panels feel expensive -->

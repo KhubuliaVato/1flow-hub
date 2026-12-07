@@ -22,3 +22,6 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # → 1FlowHub.zip (self-co
 2. შექმენი tag და ატვირთე: `git tag v2.0.1` → `git push --tags`
 3. GitHub Actions თვითონ ააგებს და გამოაქვეყნებს `1FlowHub.zip`-ს release-ად (`.github/workflows/release.yml`).
    საიტი და HUB-ის თვითგანახლება ამ release-ს ავტომატურად იპოვის.
+
+## შრიფტი
+HUB იყენებს **FiraGO**-ს (bBox Type / Carrois, SIL Open Font License). ფაილები `assets/fonts`-შია და პროგრამაში ჩაშენებულია, ამიტომ ცალკე ინსტალაცია არ სჭირდება. ლიცენზია: `assets/fonts/OFL-FiraGO.txt`.

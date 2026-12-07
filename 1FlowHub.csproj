@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>OneFlowHub</RootNamespace>
     <AssemblyName>1FlowHub</AssemblyName>
-    <Version>2.2.0</Version>
+    <Version>2.2.1</Version>
     <Product>1Flow HUB</Product>
     <Company>1Flow</Company>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
@@ -25,6 +25,7 @@
   <ItemGroup>
     <Resource Include="assets\app.ico" />
     <Resource Include="assets\app.png" />
+    <Resource Include="assets\fonts\*.ttf" />
     <EmbeddedResource Include="catalog.json" LogicalName="catalog.json" />
   </ItemGroup>
 
