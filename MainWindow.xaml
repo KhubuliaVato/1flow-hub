@@ -29,6 +29,35 @@
             <v:AppPage DataContext="{Binding Details}"/>
         </Grid>
 
+        <!-- ═════════════ the logo's blues, pooling in the window corners ═════════════ -->
+        <Grid IsHitTestVisible="False">
+            <Grid.CacheMode><BitmapCache/></Grid.CacheMode>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <RadialGradientBrush Center="0,0" GradientOrigin="0,0" RadiusX="0.5" RadiusY="0.62">
+                        <GradientStop Color="#3A2E9BFF" Offset="0"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </RadialGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <RadialGradientBrush Center="1,1" GradientOrigin="1,1" RadiusX="0.5" RadiusY="0.62">
+                        <GradientStop Color="#40154BD6" Offset="0"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </RadialGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <RadialGradientBrush Center="0,1" GradientOrigin="0,1" RadiusX="0.3" RadiusY="0.4">
+                        <GradientStop Color="#224DB5FF" Offset="0"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </RadialGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+
         <!-- ═════════════ top bar ═════════════ -->
         <Grid Height="76" VerticalAlignment="Top">
             <Grid.Background>
