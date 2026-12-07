@@ -2,15 +2,29 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:OneFlowHub.Views"
-             xmlns:vm="clr-namespace:OneFlowHub.ViewModels">
+             xmlns:vm="clr-namespace:OneFlowHub.ViewModels"
+             xmlns:m="clr-namespace:OneFlowHub.Core">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
 
             <!-- ═════════════ showcase ═════════════ -->
             <Grid Height="560" Visibility="{Binding HasHero, Converter={StaticResource B2V}}">
                 <Grid DataContext="{Binding Hero}" ClipToBounds="True">
+                    <Grid.Triggers>
+                        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                            <BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                <DoubleAnimation Storyboard.TargetName="Ambient" Storyboard.TargetProperty="Opacity" From="0.36" To="0.56" Duration="0:0:7">
+                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Float" Storyboard.TargetProperty="Y" From="0" To="-14" Duration="0:0:5">
+                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard></BeginStoryboard>
+                        </EventTrigger>
+                    </Grid.Triggers>
                     <!-- ambient light in the app's own colour -->
-                    <Border Opacity="0.42">
+                    <Border x:Name="Ambient" Opacity="0.42">
+                        <Border.CacheMode><BitmapCache/></Border.CacheMode>
                         <Border.Background>
                             <RadialGradientBrush Center="0.86,0.34" GradientOrigin="0.86,0.34" RadiusX="0.62" RadiusY="0.95">
                                 <GradientStop Color="{Binding AccentColor}" Offset="0"/>
@@ -19,6 +33,7 @@
                         </Border.Background>
                     </Border>
                     <Border>
+                        <Border.CacheMode><BitmapCache/></Border.CacheMode>
                         <Border.Background>
                             <RadialGradientBrush Center="0.0,1.0" GradientOrigin="0.0,1.0" RadiusX="0.55" RadiusY="0.8">
                                 <GradientStop Color="#22C8A96B" Offset="0"/>
@@ -28,6 +43,7 @@
                     </Border>
                     <!-- readability veils -->
                     <Border>
+                        <Border.CacheMode><BitmapCache/></Border.CacheMode>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                 <GradientStop Color="#E609090A" Offset="0.05"/>
@@ -37,6 +53,7 @@
                         </Border.Background>
                     </Border>
                     <Border>
+                        <Border.CacheMode><BitmapCache/></Border.CacheMode>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="#0009090A" Offset="0.55"/>
@@ -45,24 +62,16 @@
                         </Border.Background>
                     </Border>
 
-                    <v:AppIconTile Width="290" Height="290" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,40,150,0">
-                        <v:AppIconTile.Effect>
+                    <Grid Width="290" Height="290" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,40,150,0"
+                          m:Motion.Enter="True" m:Motion.EnterDelay="120">
+                        <Grid.Effect>
                             <DropShadowEffect Color="{Binding AccentColor}" BlurRadius="90" ShadowDepth="0" Opacity="0.5"/>
-                        </v:AppIconTile.Effect>
-                    </v:AppIconTile>
+                        </Grid.Effect>
+                        <Grid.RenderTransform><TranslateTransform x:Name="Float"/></Grid.RenderTransform>
+                        <v:AppIconTile/>
+                    </Grid>
 
-                    <StackPanel VerticalAlignment="Center" Margin="48,50,520,0">
-                        <StackPanel.Triggers>
-                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                <BeginStoryboard><Storyboard>
-                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.7"/>
-                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="22" To="0" Duration="0:0:0.8">
-                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                    </DoubleAnimation>
-                                </Storyboard></BeginStoryboard>
-                            </EventTrigger>
-                        </StackPanel.Triggers>
-                        <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+                    <StackPanel VerticalAlignment="Center" Margin="48,50,520,0" m:Motion.Enter="True">
 
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource TagBox}" BorderBrush="{StaticResource Accent}">
@@ -88,7 +97,7 @@
             </Grid>
 
             <!-- ═════════════ apps ═════════════ -->
-            <Grid Margin="48,0,40,16" Visibility="{Binding HasHero, Converter={StaticResource B2V}}">
+            <Grid Margin="48,0,40,16" Visibility="{Binding HasHero, Converter={StaticResource B2V}}" m:Motion.Enter="True" m:Motion.EnterDelay="260">
                 <TextBlock Text="შენი აპლიკაციები" FontSize="15" FontWeight="Medium" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock Text="{Binding StatusLine}" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
@@ -118,7 +127,16 @@
             <ItemsControl ItemsSource="{Binding Recent}" Margin="48,0,40,60">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:FeedItem}">
-                        <Border Padding="0,16" Cursor="Hand" BorderBrush="#18FFFFFF" BorderThickness="0,0,0,1" Background="Transparent">
+                        <Border Padding="0,16" Cursor="Hand" BorderBrush="#18FFFFFF" BorderThickness="0,0,0,1" m:Motion.Enter="True">
+                            <Border.Background><SolidColorBrush x:Name="Bg" Color="#00FFFFFF"/></Border.Background>
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="UIElement.MouseEnter">
+                                    <BeginStoryboard><Storyboard><ColorAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="Color" To="#0DFFFFFF" Duration="0:0:0.2"/></Storyboard></BeginStoryboard>
+                                </EventTrigger>
+                                <EventTrigger RoutedEvent="UIElement.MouseLeave">
+                                    <BeginStoryboard><Storyboard><ColorAnimation Storyboard.TargetName="Bg" Storyboard.TargetProperty="Color" To="#00FFFFFF" Duration="0:0:0.35"/></Storyboard></BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
                             <Border.InputBindings>
                                 <MouseBinding MouseAction="LeftClick" Command="{Binding OpenCommand}"/>
                             </Border.InputBindings>

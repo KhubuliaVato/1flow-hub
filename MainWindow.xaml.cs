@@ -26,6 +26,9 @@ public partial class MainWindow : Window
         }
 
         SourceInitialized += (_, _) => Dwm.Apply(this);
+        Root.Opacity = 0;
+        Loaded += (_, _) => Root.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         StateChanged += (_, _) => Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
         Closing += OnWindowClosing;
         vm.PropertyChanged += OnVmChanged;
@@ -56,20 +59,27 @@ public partial class MainWindow : Window
         }
     }
 
-    // ── page switch: fade + slight rise
+    // ── page switch: the old page fades out while the new one fades in (its items then stagger in by themselves)
     private void ShowPage(int index)
     {
         if (index == _shownPage || index < 0 || index >= _pages.Length) return;
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        for (int i = 0; i < _pages.Length; i++)
-            if (i != index) _pages[i].Visibility = Visibility.Collapsed;
-
+        int oldIndex = _shownPage;
+        var old = _pages[oldIndex];
         var page = _pages[index];
-        page.Visibility = Visibility.Visible;
-        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
-        ((TranslateTransform)page.RenderTransform).BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(280)) { EasingFunction = ease });
         _shownPage = index;
+
+        var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(150)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
+        fadeOut.Completed += (_, _) =>
+        {
+            old.BeginAnimation(OpacityProperty, null);
+            old.Opacity = 1;
+            if (_shownPage != oldIndex) old.Visibility = Visibility.Collapsed;
+        };
+        old.BeginAnimation(OpacityProperty, fadeOut);
+
+        page.Visibility = Visibility.Visible;
+        page.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320)) { BeginTime = TimeSpan.FromMilliseconds(110), EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 
     // ── details drawer: scrim fades, panel slides from the right

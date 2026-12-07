@@ -18,6 +18,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         Paths.EnsureAll();
+        Motion.InstallSmoothScroll();
 
         // one instance only — a second launch just brings the first one forward
         _single = new Mutex(true, "1FlowHub.SingleInstance", out bool first);
