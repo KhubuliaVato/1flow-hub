@@ -70,7 +70,7 @@
                 </Border>
 
                 <!-- the icon: parallax -> float -> entrance, each on its own layer -->
-                <Viewbox MaxWidth="300" MaxHeight="300" HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,96,150,64">
+                <Viewbox Visibility="Collapsed" MaxWidth="300" MaxHeight="300" HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,96,150,64">
                     <Grid Width="300" Height="300">
                         <Grid.RenderTransform><TranslateTransform x:Name="IconShift"/></Grid.RenderTransform>
                         <Grid x:Name="HeroIcon" RenderTransformOrigin="0.5,0.5">
@@ -93,7 +93,7 @@
                 </Viewbox>
 
                 <!-- live demo of what the app does, floating over the icon's lower corner -->
-                <c:DemoCard x:Name="Demo" AppId="{Binding Id}" Accent="{Binding AccentColor}"
+                <c:DemoCard x:Name="Demo" Visibility="Collapsed" AppId="{Binding Id}" Accent="{Binding AccentColor}"
                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,58,78">
                     <c:DemoCard.RenderTransform><TranslateTransform x:Name="DemoShift"/></c:DemoCard.RenderTransform>
                 </c:DemoCard>
@@ -104,7 +104,7 @@
                 </Viewbox>
 
                 <!-- text -->
-                <StackPanel x:Name="HeroText" VerticalAlignment="Center" Margin="48,56,520,52">
+                <StackPanel x:Name="HeroText" VerticalAlignment="Center" Margin="48,56,600,52">
                     <StackPanel.RenderTransform><TranslateTransform x:Name="TextShift"/></StackPanel.RenderTransform>
 
                     <StackPanel x:Name="HeroEyebrow" Orientation="Horizontal">
@@ -126,7 +126,7 @@
                     <c:RevealText Text="{Binding NameMain}" FontSize="76" FontWeight="ExtraLight" Foreground="{StaticResource Text}"
                                   FontFamily="{StaticResource UI}" LineSpacing="78" Delay="120" Margin="-3,2,0,0"/>
 
-                    <TextBlock x:Name="HeroSummary" Text="{Binding LatestSummary}" FontSize="15.5" LineHeight="25" Margin="0,14,0,26" Foreground="#BDBAB3"
+                    <TextBlock x:Name="HeroSummary" Text="{Binding Tagline}" FontSize="19" LineHeight="28" Margin="0,16,0,28" Foreground="#CFCCC5"
                                TextWrapping="Wrap" MaxHeight="75" TextTrimming="CharacterEllipsis">
                         <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
                     </TextBlock>

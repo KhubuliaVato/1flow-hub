@@ -40,6 +40,8 @@ public sealed class TileIntro : UserControl
             new[] { "ხმის მიქსერი", "მოწყობილობები", "ჰოთქეები" }),
     };
 
+    public static string TaglineFor(string id, string name) => Texts.TryGetValue(id, out var c) ? c.Tagline : "გაიცანი " + name;
+
     private readonly Grid _g = new() { ClipToBounds = true };
     private readonly List<FrameworkElement> _items = new();
     private bool _hooked;
@@ -161,18 +163,37 @@ public sealed class TileIntro : UserControl
         var L = HorizontalAlignment.Left; var R = HorizontalAlignment.Right;
         var T = VerticalAlignment.Top;
         var en = copy.En; var ka = copy.Ka;
-        double k = Calm ? 0.55 : 1.0;
+        if (Calm)
+        {
+            // the showcase: everything lives in the right half so the title and buttons keep the left
+            Word(en[0], Black, 170, FontWeights.Black, FontStyles.Normal, white, 0.06, -4, L, T, new Thickness(30, 250, 0, 0));
+            Word(en[1], Serif, 96, FontWeights.Normal, FontStyles.Italic, tint, 0.18, 4, R, T, new Thickness(0, 2, 30, 0));
+            Word(en[4], Mono, 22, FontWeights.Normal, FontStyles.Normal, tint, 0.85, 0, L, T, new Thickness(660, 30, 0, 0));
+            Word(ka[0], Fira, 34, FontWeights.SemiBold, FontStyles.Normal, white, 0.95, 0, L, T, new Thickness(660, 300, 0, 0));
+            Word(ka[1], Fira, 22, FontWeights.Medium, FontStyles.Normal, tint, 0.9, 0, L, T, new Thickness(660, 350, 0, 0));
+            Word(ka[2], Fira, 20, FontWeights.Light, FontStyles.Normal, white, 0.7, 0, L, T, new Thickness(660, 392, 0, 0));
+            Word(en[2].ToUpperInvariant(), Cond, 52, FontWeights.SemiBold, FontStyles.Normal, tint2, 0.75, -2, R, T, new Thickness(0, 296, 40, 0));
+            Word(en[3], Serif, 36, FontWeights.Normal, FontStyles.Italic, white, 0.85, -3, R, T, new Thickness(0, 360, 70, 0));
+            Word("· " + en[5], Mono, 18, FontWeights.Normal, FontStyles.Normal, white, 0.5, 90, R, T, new Thickness(0, 120, -34, 0));
+            var stageDemo = new Viewbox
+            {
+                Width = 500, Height = 219, HorizontalAlignment = L, VerticalAlignment = T, Margin = new Thickness(660, 62, 0, 0), Opacity = 0, Tag = 1.0,
+                RenderTransform = new TranslateTransform(0, 12),
+                Child = new DemoCard { AppId = AppId, Accent = Accent },
+            };
+            _g.Children.Add(stageDemo); _items.Insert(0, stageDemo);
+            return;
+        }
+        double k = 1.0;
 
         // huge ghosts behind everything
         Word(en[0], Black, 170, FontWeights.Black, FontStyles.Normal, white, 0.07 * k, -4, L, T, new Thickness(30, 250, 0, 0));
         Word(en[1], Serif, 96, FontWeights.Normal, FontStyles.Italic, tint, 0.18 * k, 4, R, T, new Thickness(0, 8, 40, 0));
-        // right half: where it never collides with the showcase text
         Word(en[2].ToUpperInvariant(), Cond, 62, FontWeights.SemiBold, FontStyles.Normal, tint2, 0.7 * k, -2, R, T, new Thickness(0, 120, 120, 0));
         Word(en[3], Serif, 44, FontWeights.Normal, FontStyles.Italic, white, 0.85 * k, -3, R, T, new Thickness(0, 205, 210, 0));
-        Word(en[4], Mono, 26, FontWeights.Normal, FontStyles.Normal, tint, 0.85 * k, 0, R, T, new Thickness(0, 28, 330, 0));
+        Word(en[4], Mono, 26, FontWeights.Normal, FontStyles.Normal, tint, 0.85 * k, 0, R, T, new Thickness(0, 290, 90, 0));
         Word("· " + en[5], Mono, 20, FontWeights.Normal, FontStyles.Normal, white, 0.5 * k, 90, R, T, new Thickness(0, 150, -40, 0));
-        Word(ka[2], Fira, 28, FontWeights.Light, FontStyles.Normal, white, 0.75 * k, 0, R, T, new Thickness(0, 400, 330, 0));
-        if (Calm) return;
+        Word(ka[2], Fira, 28, FontWeights.Light, FontStyles.Normal, white, 0.75 * k, 0, R, T, new Thickness(0, 362, 130, 0));
 
         // the full intro adds the left side: demo, abilities in Georgian, the promise
         Word(ka[0], Fira, 44, FontWeights.SemiBold, FontStyles.Normal, white, 0.95, 0, L, T, new Thickness(80, 268, 0, 0));
