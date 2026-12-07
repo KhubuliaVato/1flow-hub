@@ -7,6 +7,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using OneFlowHub.Core;
 using OneFlowHub.ViewModels;
 
 namespace OneFlowHub.Views;
@@ -51,6 +52,7 @@ public partial class HomeView : UserControl
         WatchHero();
         BuildSegments();
         if (_vm.Hero != null) { SetLight(_vm.Hero.AccentColor); PlayIn(); }
+        BuildVitrine();
         RestartStage();
         _timer.Start();
 
@@ -79,6 +81,7 @@ public partial class HomeView : UserControl
         WatchHero();
         if (_vm?.Hero == null) return;
         AnimateAmbient(_vm.Hero.AccentColor);
+        BuildVitrine();
         BuildSegments();
         if (!_swapping) PlayIn();
         RestartStage();
@@ -94,7 +97,8 @@ public partial class HomeView : UserControl
     // the icon finishes loading after the first paint: re-tint when its colour becomes known
     private void OnHeroPropChanged(object? s, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(AppVM.AccentColor) && _watched != null) AnimateAmbient(_watched.AccentColor);
+        if (e.PropertyName == nameof(AppVM.AccentColor) && _watched != null) { AnimateAmbient(_watched.AccentColor); BuildVitrine(); }
+        else if (e.PropertyName is "Latest" or "Releases" or "LatestSummary") BuildVitrine();
     }
 
     private void SetLight(Color c)
@@ -208,6 +212,81 @@ public partial class HomeView : UserControl
         }
         _timer.Stop();
         _timer.Start();
+    }
+
+    // ───────────────────────── vitrine ─────────────────────────
+    private const double CardW = 300, CardGap = 16;
+    private Storyboard? _drift;
+
+    /// <summary>Cards for the app on stage: what it does and what recently changed.</summary>
+    private void BuildVitrine()
+    {
+        var app = _vm?.Hero;
+        _drift?.Stop(this);
+        Lane.Children.Clear();
+        if (app == null) return;
+
+        var items = new List<(string Tag, string Text)>();
+        foreach (var r in app.Releases.Take(3))
+            foreach (var l in Notes.Parse(r.Body).Where(x => x.IsBullet || x.IsText).Take(r == app.Releases.FirstOrDefault() ? 7 : 2))
+                items.Add((l.HasTag ? l.Tag! : "v" + r.Version, l.Text));
+        if (items.Count == 0)
+            foreach (var part in (app.Description ?? "").Split(new[] { '.', ':', ';', '—' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 3).Take(6))
+                items.Add((app.Name, part));
+        if (items.Count == 0) return;
+
+        var c = app.AccentColor;
+        var cycle = new List<(string Tag, string Text)>(items);
+        while (cycle.Count < 6) cycle.AddRange(items);
+
+        for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < cycle.Count; i++)
+                Lane.Children.Add(MakeCard(cycle[i], i + 1, c));
+
+        double width = cycle.Count * (CardW + CardGap);
+        var anim = new DoubleAnimation(0, -width, TimeSpan.FromSeconds(cycle.Count * 6)) { RepeatBehavior = RepeatBehavior.Forever };
+        Storyboard.SetTarget(anim, LaneShift);
+        Storyboard.SetTargetProperty(anim, new PropertyPath(TranslateTransform.XProperty));
+        _drift = new Storyboard();
+        _drift.Children.Add(anim);
+        _drift.Begin(this, true);
+
+        Lane.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(700)) { BeginTime = TimeSpan.FromMilliseconds(250) });
+        Vitrine.MouseEnter -= PauseDrift; Vitrine.MouseLeave -= ResumeDrift;
+        Vitrine.MouseEnter += PauseDrift; Vitrine.MouseLeave += ResumeDrift;
+    }
+
+    private void PauseDrift(object? s, MouseEventArgs e) => _drift?.Pause(this);
+    private void ResumeDrift(object? s, MouseEventArgs e) => _drift?.Resume(this);
+
+    private static FrameworkElement MakeCard((string Tag, string Text) it, int n, Color c)
+    {
+        Color A(byte a) => Color.FromArgb(a, c.R, c.G, c.B);
+        var card = new Grid
+        {
+            Width = CardW, Height = 140, Margin = new Thickness(0, 0, CardGap, 0), ClipToBounds = true,
+            Background = new LinearGradientBrush(new GradientStopCollection
+            {
+                new(A(0x2E), 0), new(Color.FromRgb(0x13, 0x13, 0x15), 1.0),
+            }, new Point(0, 0), new Point(1, 1)),
+        };
+        // a big ghost numeral gives each card its own "art"
+        card.Children.Add(new TextBlock
+        {
+            Text = n.ToString("00"), FontSize = 140, FontWeight = FontWeights.Thin, Foreground = new SolidColorBrush(A(0x14)),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 8, -24),
+            IsHitTestVisible = false,
+        });
+        card.Children.Add(new Rectangle { Width = 3, HorizontalAlignment = HorizontalAlignment.Left, Fill = new SolidColorBrush(A(0xFF)) });
+        var col = new StackPanel { Margin = new Thickness(22, 18, 22, 16) };
+        col.Children.Add(new TextBlock { Text = it.Tag, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb((byte)Math.Min(255, c.R + 40), (byte)Math.Min(255, c.G + 40), (byte)Math.Min(255, c.B + 40))) });
+        col.Children.Add(new TextBlock
+        {
+            Text = it.Text, FontSize = 14.5, FontWeight = FontWeights.Normal, Foreground = new SolidColorBrush(Color.FromRgb(0xEA, 0xE8, 0xE3)),
+            TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 78, LineHeight = 24, Margin = new Thickness(0, 10, 0, 0),
+        });
+        card.Children.Add(col);
+        return card;
     }
 
     // ───────────────────────── parallax ─────────────────────────

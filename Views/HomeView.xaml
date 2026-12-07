@@ -152,7 +152,7 @@
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Rectangle Width="4" Height="18" Fill="{StaticResource Accent}" Margin="0,0,14,0"/>
-                    <TextBlock Text="შენი აპლიკაციები" FontSize="17" FontWeight="SemiBold" TextOptions.TextRenderingMode="ClearType"/>
+                    <TextBlock Text="რა არის ახალი" FontSize="17" FontWeight="SemiBold" TextOptions.TextRenderingMode="ClearType"/>
                 </StackPanel>
 
                 <Rectangle Grid.Column="1" Height="1" Margin="22,0,22,0" VerticalAlignment="Center">
@@ -179,8 +179,7 @@
                         <TextBlock m:Motion.CountTo="{Binding UpdateCount}" FontSize="26" FontWeight="Light" Foreground="{StaticResource Accent}" VerticalAlignment="Center" TextOptions.TextRenderingMode="ClearType"/>
                         <TextBlock Text="განახლება" Foreground="#A9A6A0" FontSize="13.5" Margin="9,2,0,0" VerticalAlignment="Center" TextOptions.TextRenderingMode="ClearType"/>
                     </StackPanel>
-                    <Button Style="{StaticResource Ghost}" Content="ყველა →" Margin="24,0,0,0" Padding="16,9" FontSize="13"
-                            Visibility="{Binding HasMoreApps, Converter={StaticResource B2V}}"
+                    <Button Style="{StaticResource Ghost}" Content="ყველა აპლიკაცია →" Margin="24,0,0,0" Padding="16,9" FontSize="13"
                             Command="{Binding DataContext.PageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="1"/>
                     <Button Style="{StaticResource Pill}" Content="ყველას განახლება" Margin="24,0,0,0" Padding="18,10" FontSize="13"
                             Background="{StaticResource Accent}" Command="{Binding UpdateAllCommand}"
@@ -188,11 +187,20 @@
                 </StackPanel>
             </Grid>
 
-            <ItemsControl ItemsSource="{Binding HomeApps}" ItemTemplate="{StaticResource AppCard}" Margin="0,0,-18,0">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
+            <!-- the vitrine: what the app on stage does and what changed, drifting by -->
+            <Grid x:Name="Vitrine" Height="168" Margin="-48,0,-40,0" ClipToBounds="True" Background="Transparent">
+                <Grid.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#00000000" Offset="0"/>
+                        <GradientStop Color="#FF000000" Offset="0.05"/>
+                        <GradientStop Color="#FF000000" Offset="0.94"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </LinearGradientBrush>
+                </Grid.OpacityMask>
+                <StackPanel x:Name="Lane" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="48,0,0,0">
+                    <StackPanel.RenderTransform><TranslateTransform x:Name="LaneShift"/></StackPanel.RenderTransform>
+                </StackPanel>
+            </Grid>
         </StackPanel>
     </Grid>
 </UserControl>
