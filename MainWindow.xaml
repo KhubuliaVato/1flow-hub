@@ -59,7 +59,7 @@
                 </StackPanel>
 
                 <!-- tabs: a quiet frame with one gold indicator that glides between them -->
-                <Border Grid.Column="1" VerticalAlignment="Center" BorderBrush="#16FFFFFF" BorderThickness="1" Background="#0AFFFFFF"
+                <Border Grid.Column="1" VerticalAlignment="Center" Background="#0FFFFFFF"
                         WindowChrome.IsHitTestVisibleInChrome="True">
                     <Grid x:Name="TabsGrid" SizeChanged="OnTabsSizeChanged">
                         <Border x:Name="TabGlow" Height="34" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="80" IsHitTestVisible="False">

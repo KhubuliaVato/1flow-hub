@@ -263,9 +263,10 @@
         </Style>
 
         <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource Pill}">
-            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Background" Value="#18FFFFFF"/>
             <Setter Property="Foreground" Value="{StaticResource Text}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontWeight" Value="Normal"/>
         </Style>
 
@@ -280,7 +281,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid>
-                            <Border x:Name="Hv" Background="#16FFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" Opacity="0"/>
+                            <Border x:Name="Hv" Background="#16FFFFFF" Opacity="0"/>
                             <ContentPresenter x:Name="Cp" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               TextElement.Foreground="{TemplateBinding Foreground}" RenderTransformOrigin="0.5,0.5">
                                 <ContentPresenter.RenderTransform><RotateTransform x:Name="Rot"/></ContentPresenter.RenderTransform>
@@ -477,7 +478,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid>
-                            <Border x:Name="Hv" Background="#12FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Opacity="0"/>
+                            <Border x:Name="Hv" Background="#18FFFFFF" Opacity="0"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"
                                               RenderTransformOrigin="0.5,0.5">
                                 <ContentPresenter.RenderTransform><RotateTransform x:Name="Rot"/></ContentPresenter.RenderTransform>
@@ -548,17 +549,17 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bd" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" Height="36">
+                        <Border x:Name="Bd" Background="#12FFFFFF" BorderBrush="Transparent" BorderThickness="0,0,0,2" Height="38">
                             <Grid>
                                 <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="{StaticResource Dim}"
-                                           VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                           VerticalAlignment="Center" Margin="13,0,0,0"/>
                                 <TextBlock x:Name="Hint" Text="ძებნა…" Foreground="{StaticResource Dim}" VerticalAlignment="Center"
-                                           Margin="36,0,0,0" IsHitTestVisible="False"/>
-                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="36,0,70,0" Focusable="False"
+                                           Margin="38,0,0,0" IsHitTestVisible="False"/>
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="38,0,70,0" Focusable="False"
                                               HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
-                                <Border x:Name="KeyHint" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Padding="6,1"
-                                        BorderBrush="#2AFFFFFF" BorderThickness="1" Visibility="Collapsed" IsHitTestVisible="False">
-                                    <TextBlock Text="Ctrl K" FontSize="10.5" Foreground="{StaticResource Dim}"/>
+                                <Border x:Name="KeyHint" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Padding="7,2"
+                                        Background="#1AFFFFFF" Visibility="Collapsed" IsHitTestVisible="False">
+                                    <TextBlock Text="Ctrl K" FontSize="10.5" Foreground="{StaticResource Muted}"/>
                                 </Border>
                             </Grid>
                         </Border>
@@ -574,12 +575,11 @@
                                 <Setter TargetName="KeyHint" Property="Visibility" Value="Visible"/>
                             </MultiTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource LineHi}"/>
-                                <Setter TargetName="Bd" Property="Background" Value="#141416"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1A1A1D"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                                <Setter TargetName="Bd" Property="Background" Value="#161618"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1D1D20"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -647,21 +647,21 @@
 
         <!-- outlined stage / tag label -->
         <Style x:Key="TagBox" TargetType="Border">
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="9,3"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
         </Style>
 
         <!-- ═════════ poster tile (Home + Library): tinted by the app's own colour ═════════ -->
         <DataTemplate x:Key="AppCard" DataType="{x:Type vm:AppVM}">
-            <Border Margin="0,0,18,18" Height="258" Cursor="Hand" BorderThickness="1" ClipToBounds="True" m:Motion.Enter="True" m:Motion.Spotlight="True">
+            <Border Margin="0,0,18,18" Height="258" Cursor="Hand" ClipToBounds="True" m:Motion.Enter="True" m:Motion.Spotlight="True">
+                <Border.RenderTransform><TranslateTransform x:Name="Lift"/></Border.RenderTransform>
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#151518" Offset="0"/>
-                        <GradientStop Color="#0C0C0E" Offset="1"/>
+                        <GradientStop Color="#18181B" Offset="0"/>
+                        <GradientStop Color="#0F0F11" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
-                <Border.BorderBrush><SolidColorBrush x:Name="Edge" Color="#16FFFFFF"/></Border.BorderBrush>
                 <Border.InputBindings>
                     <MouseBinding MouseAction="LeftClick" Command="{Binding OpenCommand}"/>
                 </Border.InputBindings>
@@ -669,10 +669,8 @@
                     <EventTrigger RoutedEvent="UIElement.MouseEnter">
                         <BeginStoryboard><Storyboard>
                             <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.5"/>
-                            <DoubleAnimation Storyboard.TargetName="Lit" Storyboard.TargetProperty="Opacity" To="0.85" Duration="0:0:0.5"/>
-                            <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.4"/>
-                            <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="#26FFFFFF" Duration="0:0:0.35"/>
-                            <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-5" Duration="0:0:0.4">
+                            <DoubleAnimation Storyboard.TargetName="Lit" Storyboard.TargetProperty="Opacity" To="0.9" Duration="0:0:0.5"/>
+                            <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-6" Duration="0:0:0.42">
                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                             <DoubleAnimation Storyboard.TargetName="IcScale" Storyboard.TargetProperty="ScaleX" To="1.1" Duration="0:0:0.5">
@@ -687,8 +685,6 @@
                         <BeginStoryboard><Storyboard>
                             <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.6"/>
                             <DoubleAnimation Storyboard.TargetName="Lit" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.6"/>
-                            <DoubleAnimation Storyboard.TargetName="Frame" Storyboard.TargetProperty="Opacity" To="0.38" Duration="0:0:0.5"/>
-                            <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="#16FFFFFF" Duration="0:0:0.5"/>
                             <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.55">
                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
@@ -699,9 +695,7 @@
                 </Border.Triggers>
 
                 <Grid>
-                    <Grid.RenderTransform><TranslateTransform x:Name="Lift"/></Grid.RenderTransform>
-
-                    <!-- colour pooling in from the corner, and a soft light pooled behind the icon (both rasterised once) -->
+                    <!-- colour pooling in from the corner, and a soft light behind the icon (rasterised once) -->
                     <Ellipse x:Name="Glow" Width="340" Height="340" HorizontalAlignment="Right" VerticalAlignment="Top"
                              Margin="0,-170,-130,0" Opacity="0.6" IsHitTestVisible="False">
                         <Ellipse.CacheMode><BitmapCache/></Ellipse.CacheMode>
@@ -723,16 +717,6 @@
                         </Ellipse.Fill>
                     </Ellipse>
 
-                    <!-- hairline frame that fades from the app's colour (top) into nothing (bottom) -->
-                    <Border x:Name="Frame" BorderThickness="1" Opacity="0.38" IsHitTestVisible="False">
-                        <Border.BorderBrush>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="{Binding AccentColor}" Offset="0"/>
-                                <GradientStop Color="#00000000" Offset="0.62"/>
-                            </LinearGradientBrush>
-                        </Border.BorderBrush>
-                    </Border>
-
                     <!-- light that follows the cursor -->
                     <Rectangle x:Name="Spot" Opacity="0" IsHitTestVisible="False">
                         <Rectangle.Fill>
@@ -749,16 +733,16 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- stage: icon, corner label, name, status -->
                         <Grid>
                             <Grid Width="72" Height="72" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="24,24,0,0" RenderTransformOrigin="0.5,0.5">
                                 <Grid.RenderTransform><ScaleTransform x:Name="IcScale"/></Grid.RenderTransform>
                                 <v:AppIconTile/>
                             </Grid>
 
-                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{Binding StageBackground}"
-                                    BorderBrush="{Binding StageLine}" BorderThickness="1,0,0,1" Padding="11,6,12,6">
-                                <TextBlock Text="{Binding StageText}" FontSize="11" FontWeight="Medium" Foreground="{Binding StageBrush}"/>
+                            <!-- only when the app is not simply ready: a quiet corner word -->
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{Binding StageBackground}" Padding="13,7"
+                                    Visibility="{Binding ShowStage, Converter={StaticResource B2V}}">
+                                <TextBlock Text="{Binding StageText}" FontSize="11.5" FontWeight="Medium" Foreground="{Binding StageBrush}"/>
                             </Border>
 
                             <StackPanel VerticalAlignment="Bottom" Margin="24,0,20,18">
@@ -791,8 +775,8 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- footer bar: version + the action -->
-                        <Border Grid.Row="1" Background="#0BFFFFFF" BorderBrush="#16FFFFFF" BorderThickness="0,1,0,0" Padding="24,14,18,14">
+                        <!-- footer: a slightly lighter band, no lines -->
+                        <Border Grid.Row="1" Background="#0EFFFFFF" Padding="24,14,18,14">
                             <Grid>
                                 <ProgressBar Style="{StaticResource Flow}" Value="{Binding Progress, Mode=OneWay}" Maximum="100"
                                              VerticalAlignment="Top" Margin="-24,-14,-18,0"

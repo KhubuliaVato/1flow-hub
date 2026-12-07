@@ -25,7 +25,7 @@
             <ItemsControl ItemsSource="{Binding Pending}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:AppVM}">
-                        <Border Margin="0,0,0,12" Padding="22,18" BorderThickness="1" BorderBrush="#1FFFFFFF" Background="#0FFFFFFF" m:Motion.Enter="True">
+                        <Border Margin="0,0,0,12" Padding="22,18" Background="#0FFFFFFF" m:Motion.Enter="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>

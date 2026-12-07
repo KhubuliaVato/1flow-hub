@@ -57,7 +57,9 @@ public sealed class AppVM : Bindable
     public bool IsSoon => string.Equals(Entry.Status, "soon", StringComparison.OrdinalIgnoreCase);
     public bool IsBeta => string.Equals(Entry.Status, "beta", StringComparison.OrdinalIgnoreCase);
     public bool IsReady => !IsSoon && !IsBeta;
-    public string StageText => IsSoon ? "მალე დარელიზდება" : IsBeta ? "სატესტო რეჟიმში" : "გამოყენებისთვის მზა";
+    public string StageText => IsSoon ? "მალე" : IsBeta ? "ბეტა" : "მზადაა";
+    /// <summary>A corner label is shown only when the app is not simply ready.</summary>
+    public bool ShowStage => !IsReady;
     public Brush StageBrush => Frozen(IsSoon ? Rgb(0x8F, 0xA8, 0xC8) : IsBeta ? Rgb(0xD6, 0xA8, 0x5C) : Rgb(0x7F, 0xB8, 0x8A));
     public Brush StageBackground => Frozen(IsSoon ? Rgb(0x8F, 0xA8, 0xC8, 0x14) : IsBeta ? Rgb(0xD6, 0xA8, 0x5C, 0x14) : Rgb(0x7F, 0xB8, 0x8A, 0x12));
     public Brush StageLine => Frozen(IsSoon ? Rgb(0x8F, 0xA8, 0xC8, 0x66) : IsBeta ? Rgb(0xD6, 0xA8, 0x5C, 0x66) : Rgb(0x7F, 0xB8, 0x8A, 0x59));
@@ -126,7 +128,7 @@ public sealed class AppVM : Bindable
 
     public Brush PrimaryBrush =>
         _busy || Unavailable ? Frozen(Rgb(0x17, 0x17, 0x1A))
-        : IsInstalled && !HasUpdate ? Frozen(new SolidColorBrush(Colors.Transparent))
+        : IsInstalled && !HasUpdate ? Frozen(Rgb(255, 255, 255, 0x1C))
         : HasUpdate ? Frozen(Rgb(0xC8, 0xA9, 0x6B))
         : Frozen(Rgb(0xEC, 0xE7, 0xDC));
 
@@ -135,10 +137,7 @@ public sealed class AppVM : Bindable
         : IsInstalled && !HasUpdate ? Frozen(Rgb(0xED, 0xEB, 0xE6))
         : Frozen(Rgb(0x0B, 0x0B, 0x0C));
 
-    public Brush PrimaryBorder =>
-        _busy || Unavailable ? Frozen(Rgb(0x26, 0x26, 0x2A))
-        : IsInstalled && !HasUpdate ? Frozen(Rgb(0x4A, 0x4A, 0x50))
-        : Frozen(new SolidColorBrush(Colors.Transparent));
+    public Brush PrimaryBorder => Frozen(new SolidColorBrush(Colors.Transparent));
 
     private static Brush Frozen(Brush b) { b.Freeze(); return b; }
 
@@ -174,7 +173,7 @@ public sealed class AppVM : Bindable
         : _loading ? "…"
         : IsSoon && !IsInstalled ? "მალე"
         : HasUpdate ? "განახლება"
-        : IsInstalled ? "დაინსტალირებულია"
+        : IsInstalled ? "დაყენებულია"
         : Latest != null ? "ხელმისაწვდომია"
         : "მიუწვდომელია";
 

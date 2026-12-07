@@ -63,7 +63,7 @@
 
                     <StackPanel VerticalAlignment="Center" m:Motion.Enter="True" m:Motion.EnterDelay="60" MaxWidth="660" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource TagBox}" BorderBrush="{Binding StageBrush}" Background="{Binding StageBackground}">
+                            <Border Style="{StaticResource TagBox}" Background="{Binding StageBackground}">
                                 <TextBlock Text="{Binding StageText}" FontSize="11.5" Foreground="{Binding StageBrush}"/>
                             </Border>
                             <Rectangle Width="5" Height="5" Fill="{Binding BadgeForeground}" VerticalAlignment="Center" Margin="16,0,7,0"/>
