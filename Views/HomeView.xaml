@@ -98,6 +98,11 @@
                     <c:DemoCard.RenderTransform><TranslateTransform x:Name="DemoShift"/></c:DemoCard.RenderTransform>
                 </c:DemoCard>
 
+                <!-- the same typographic art, quietly, behind the showcase from the very first frame -->
+                <Viewbox Stretch="Uniform" Margin="0,64,0,30" IsHitTestVisible="False">
+                    <Grid Width="1240" Height="460"><c:TileIntro x:Name="Calm" Hosted="True" Wide="True" Calm="True"/></Grid>
+                </Viewbox>
+
                 <!-- text -->
                 <StackPanel x:Name="HeroText" VerticalAlignment="Center" Margin="48,56,520,52">
                     <StackPanel.RenderTransform><TranslateTransform x:Name="TextShift"/></StackPanel.RenderTransform>
@@ -143,8 +148,8 @@
 
                 <!-- opened while the mouse rests on an app tile: that app's intro takes over the showcase -->
                 <Border x:Name="IntroVeil" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
-                    <Viewbox Stretch="Uniform" Margin="40,70,40,36">
-                        <Grid Width="294" Height="194"><c:TileIntro x:Name="Intro" Hosted="True"/></Grid>
+                    <Viewbox Stretch="Uniform" Margin="0,64,0,30">
+                        <Grid Width="1240" Height="460"><c:TileIntro x:Name="Intro" Hosted="True" Wide="True"/></Grid>
                     </Viewbox>
                 </Border>
             </Grid>

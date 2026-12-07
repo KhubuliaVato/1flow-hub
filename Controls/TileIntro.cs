@@ -46,6 +46,10 @@ public sealed class TileIntro : UserControl
 
     /// <summary>Hosted by a page (opened from code) instead of sitting inside a tile.</summary>
     public bool Hosted { get; set; }
+    /// <summary>Full-width composition (for the showcase) instead of the small tile one.</summary>
+    public bool Wide { get; set; }
+    /// <summary>Quiet version: no demo, no promise, softer words – it sits behind the showcase text.</summary>
+    public bool Calm { get; set; }
 
     public TileIntro()
     {
@@ -108,6 +112,8 @@ public sealed class TileIntro : UserControl
             _g.Children.Add(t); _items.Add(t);
         }
 
+        if (Wide) { BuildWide(copy, Word); return; }
+
         var white = new SolidColorBrush(Color.FromRgb(0xEE, 0xEC, 0xE7));
         var tint = new SolidColorBrush(Light(50));
         var tint2 = new SolidColorBrush(A(0xFF));
@@ -138,6 +144,44 @@ public sealed class TileIntro : UserControl
         var demo = new Viewbox
         {
             Width = 190, Height = 83, HorizontalAlignment = L, VerticalAlignment = T, Margin = new Thickness(14, 14, 0, 0), Opacity = 0, Tag = 1.0,
+            RenderTransform = new TranslateTransform(0, 12),
+            Child = new DemoCard { AppId = AppId, Accent = Accent },
+        };
+        _g.Children.Add(demo); _items.Insert(0, demo);
+    }
+
+    private delegate void WordFn(string text, FontFamily f, double size, FontWeight w, FontStyle st, Brush fg, double op, double rot,
+                                 HorizontalAlignment ha, VerticalAlignment va, Thickness m);
+
+    private void BuildWide(Copy copy, WordFn Word)
+    {
+        var white = new SolidColorBrush(Color.FromRgb(0xEE, 0xEC, 0xE7));
+        var tint = new SolidColorBrush(Light(50));
+        var tint2 = new SolidColorBrush(A(0xFF));
+        var L = HorizontalAlignment.Left; var R = HorizontalAlignment.Right;
+        var T = VerticalAlignment.Top;
+        var en = copy.En; var ka = copy.Ka;
+        double k = Calm ? 0.55 : 1.0;
+
+        // huge ghosts behind everything
+        Word(en[0], Black, 170, FontWeights.Black, FontStyles.Normal, white, 0.07 * k, -4, L, T, new Thickness(30, 250, 0, 0));
+        Word(en[1], Serif, 96, FontWeights.Normal, FontStyles.Italic, tint, 0.18 * k, 4, R, T, new Thickness(0, 8, 40, 0));
+        // right half: where it never collides with the showcase text
+        Word(en[2].ToUpperInvariant(), Cond, 62, FontWeights.SemiBold, FontStyles.Normal, tint2, 0.7 * k, -2, R, T, new Thickness(0, 120, 120, 0));
+        Word(en[3], Serif, 44, FontWeights.Normal, FontStyles.Italic, white, 0.85 * k, -3, R, T, new Thickness(0, 205, 210, 0));
+        Word(en[4], Mono, 26, FontWeights.Normal, FontStyles.Normal, tint, 0.85 * k, 0, R, T, new Thickness(0, 28, 330, 0));
+        Word("· " + en[5], Mono, 20, FontWeights.Normal, FontStyles.Normal, white, 0.5 * k, 90, R, T, new Thickness(0, 150, -40, 0));
+        Word(ka[2], Fira, 28, FontWeights.Light, FontStyles.Normal, white, 0.75 * k, 0, R, T, new Thickness(0, 400, 330, 0));
+        if (Calm) return;
+
+        // the full intro adds the left side: demo, abilities in Georgian, the promise
+        Word(ka[0], Fira, 44, FontWeights.SemiBold, FontStyles.Normal, white, 0.95, 0, L, T, new Thickness(80, 268, 0, 0));
+        Word(ka[1], Fira, 26, FontWeights.Medium, FontStyles.Normal, tint, 0.9, 0, L, T, new Thickness(80, 332, 0, 0));
+        Word(copy.Tagline, Fira, 22, FontWeights.Normal, FontStyles.Normal, white, 0.95, 0, L, T, new Thickness(80, 386, 0, 0));
+
+        var demo = new Viewbox
+        {
+            Width = 470, Height = 206, HorizontalAlignment = L, VerticalAlignment = T, Margin = new Thickness(76, 34, 0, 0), Opacity = 0, Tag = 1.0,
             RenderTransform = new TranslateTransform(0, 12),
             Child = new DemoCard { AppId = AppId, Accent = Accent },
         };

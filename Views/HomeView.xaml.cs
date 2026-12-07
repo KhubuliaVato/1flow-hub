@@ -50,7 +50,7 @@ public partial class HomeView : UserControl
         _vm.HeroPool.CollectionChanged += (_, _) => { BuildSegments(); RestartStage(); };
         WatchHero();
         BuildSegments();
-        if (_vm.Hero != null) { SetLight(_vm.Hero.AccentColor); PlayIn(); }
+        if (_vm.Hero != null) { SetLight(_vm.Hero.AccentColor); PlayIn(); UpdateCalm(); }
         RestartStage();
         _timer.Start();
 
@@ -127,6 +127,7 @@ public partial class HomeView : UserControl
         WatchHero();
         if (_vm?.Hero == null) return;
         AnimateAmbient(_vm.Hero.AccentColor);
+        UpdateCalm();
         BuildSegments();
         if (!_swapping) PlayIn();
         RestartStage();
@@ -142,7 +143,15 @@ public partial class HomeView : UserControl
     // the icon finishes loading after the first paint: re-tint when its colour becomes known
     private void OnHeroPropChanged(object? s, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(AppVM.AccentColor) && _watched != null) AnimateAmbient(_watched.AccentColor);
+        if (e.PropertyName == nameof(AppVM.AccentColor) && _watched != null) { AnimateAmbient(_watched.AccentColor); UpdateCalm(); }
+    }
+
+    private void UpdateCalm()
+    {
+        var a = _vm?.Hero;
+        if (a == null) return;
+        Calm.AppName = a.Name; Calm.Accent = a.AccentColor; Calm.AppId = a.Id;
+        Calm.Preview();
     }
 
     private void SetLight(Color c)
