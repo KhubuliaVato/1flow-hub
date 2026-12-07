@@ -17,6 +17,5 @@ public partial class AppIconTile : UserControl
         double w = ActualWidth > 0 ? ActualWidth : Width;
         if (double.IsNaN(w) || w <= 0) return;
         Glyph.FontSize = w * 0.46;
-        Img.Margin = new Thickness(w * 0.10);
     }
 }

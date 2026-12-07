@@ -3,78 +3,68 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <Style x:Key="Row" TargetType="Border">
-            <Setter Property="Padding" Value="22,18"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Padding" Value="0,22"/>
+            <Setter Property="BorderBrush" Value="#18FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
         </Style>
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,8,32">
+        <StackPanel Margin="48,96,40,60" MaxWidth="780" HorizontalAlignment="Left">
 
-            <TextBlock Text="ზოგადი" Style="{StaticResource H2}" Margin="0,0,0,12"/>
-            <Border Style="{StaticResource Panel}" Margin="0,0,0,30">
-                <StackPanel>
-                    <Border Style="{StaticResource Row}" BorderThickness="0,0,0,1">
-                        <Grid>
-                            <StackPanel Margin="0,0,70,0">
-                                <TextBlock Text="დახურვა tray-ში" FontWeight="Medium"/>
-                                <TextBlock Text="X-ზე დაჭერისას HUB არ გაითიშება და tray-ში დარჩება" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CloseToTray, Mode=TwoWay}"
-                                      HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
-                    <Border Style="{StaticResource Row}" BorderThickness="0">
-                        <Grid>
-                            <StackPanel Margin="0,0,70,0">
-                                <TextBlock Text="გაშვება Windows-თან ერთად" FontWeight="Medium"/>
-                                <TextBlock Text="HUB ჩაირთვება კომპიუტერის ჩართვისას, ფანჯრის გარეშე" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows, Mode=TwoWay}"
-                                      HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
-                </StackPanel>
+            <TextBlock Text="პარამეტრები" FontSize="46" FontWeight="ExtraLight" Margin="0,0,0,36"/>
+
+            <TextBlock Text="ზოგადი" Style="{StaticResource Overline}" Margin="0,0,0,2"/>
+            <Border Style="{StaticResource Row}">
+                <Grid>
+                    <StackPanel Margin="0,0,80,0">
+                        <TextBlock Text="დახურვა tray-ში" FontSize="15" FontWeight="Medium"/>
+                        <TextBlock Text="X-ზე დაჭერისას HUB არ გაითიშება და tray-ში დარჩება" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CloseToTray, Mode=TwoWay}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource Row}">
+                <Grid>
+                    <StackPanel Margin="0,0,80,0">
+                        <TextBlock Text="გაშვება Windows-თან ერთად" FontSize="15" FontWeight="Medium"/>
+                        <TextBlock Text="HUB ჩაირთვება კომპიუტერის ჩართვისას, ფანჯრის გარეშე" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
             </Border>
 
-            <TextBlock Text="განახლებები" Style="{StaticResource H2}" Margin="0,0,0,12"/>
-            <Border Style="{StaticResource Panel}" Margin="0,0,0,30">
-                <StackPanel>
-                    <Border Style="{StaticResource Row}" BorderThickness="0,0,0,1">
-                        <Grid>
-                            <StackPanel Margin="0,0,70,0">
-                                <TextBlock Text="შემოწმება გაშვებისას" FontWeight="Medium"/>
-                                <TextBlock Text="HUB-ისა და პროგრამების ახალი ვერსიები ავტომატურად მოიძებნება" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CheckOnStart, Mode=TwoWay}"
-                                      HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
-                    <Border Style="{StaticResource Row}" BorderThickness="0">
-                        <Grid>
-                            <StackPanel Margin="0,0,150,0">
-                                <TextBlock Text="1Flow HUB" FontWeight="Medium"/>
-                                <TextBlock Text="{Binding HubVersion}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <Button Style="{StaticResource Ghost}" Content="შემოწმება" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Padding="16,8" Command="{Binding CheckHubCommand}"/>
-                        </Grid>
-                    </Border>
-                </StackPanel>
+            <TextBlock Text="განახლებები" Style="{StaticResource Overline}" Margin="0,36,0,2"/>
+            <Border Style="{StaticResource Row}">
+                <Grid>
+                    <StackPanel Margin="0,0,80,0">
+                        <TextBlock Text="შემოწმება გაშვებისას" FontSize="15" FontWeight="Medium"/>
+                        <TextBlock Text="HUB-ისა და პროგრამების ახალი ვერსიები ავტომატურად მოიძებნება" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CheckOnStart, Mode=TwoWay}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource Row}">
+                <Grid>
+                    <StackPanel Margin="0,0,160,0">
+                        <TextBlock Text="1Flow HUB" FontSize="15" FontWeight="Medium"/>
+                        <TextBlock Text="{Binding HubVersion}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource Ghost}" Content="შემოწმება" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Padding="20,9" Command="{Binding CheckHubCommand}"/>
+                </Grid>
             </Border>
 
-            <TextBlock Text="მონაცემები" Style="{StaticResource H2}" Margin="0,0,0,12"/>
-            <Border Style="{StaticResource Panel}">
-                <Border Style="{StaticResource Row}" BorderThickness="0">
-                    <Grid>
-                        <StackPanel Margin="0,0,130,0">
-                            <TextBlock Text="პროგრამების საქაღალდე" FontWeight="Medium"/>
-                            <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Hint}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
-                        <Button Style="{StaticResource Ghost}" Content="გახსნა" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                Padding="16,8" Command="{Binding OpenDataFolderCommand}"/>
-                    </Grid>
-                </Border>
+            <TextBlock Text="მონაცემები" Style="{StaticResource Overline}" Margin="0,36,0,2"/>
+            <Border Style="{StaticResource Row}">
+                <Grid>
+                    <StackPanel Margin="0,0,140,0">
+                        <TextBlock Text="პროგრამების საქაღალდე" FontSize="15" FontWeight="Medium"/>
+                        <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Hint}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource Ghost}" Content="გახსნა" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Padding="20,9" Command="{Binding OpenDataFolderCommand}"/>
+                </Grid>
             </Border>
         </StackPanel>
     </ScrollViewer>

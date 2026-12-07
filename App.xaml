@@ -277,6 +277,10 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="TopTab" TargetType="RadioButton" BasedOn="{StaticResource Chip}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,0,34,0"/>
+        </Style>
         <Style x:Key="ChipIcon" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Foreground" Value="{StaticResource Muted}"/>
@@ -404,20 +408,19 @@
             <Setter Property="HorizontalAlignment" Value="Left"/>
         </Style>
 
-        <!-- ═════════ app card (Home + Library) ═════════ -->
+        <!-- ═════════ poster tile (Home + Library): tinted by the app's own colour ═════════ -->
         <DataTemplate x:Key="AppCard" DataType="{x:Type vm:AppVM}">
-            <Border Width="300" Margin="0,0,16,16" Cursor="Hand" BorderThickness="1">
+            <Border Margin="0,0,18,18" Height="248" Cursor="Hand" BorderThickness="1" ClipToBounds="True">
                 <Border.InputBindings>
                     <MouseBinding MouseAction="LeftClick" Command="{Binding OpenCommand}"/>
                 </Border.InputBindings>
                 <Border.Style>
                     <Style TargetType="Border">
-                        <Setter Property="Background" Value="{StaticResource PanelFill}"/>
-                        <Setter Property="BorderBrush" Value="{StaticResource PanelBorder}"/>
+                        <Setter Property="Background" Value="#101012"/>
+                        <Setter Property="BorderBrush" Value="#1AFFFFFF"/>
                         <Style.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#131316"/>
-                                <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+                                <Setter Property="BorderBrush" Value="#40FFFFFF"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -425,63 +428,70 @@
                 <Border.Triggers>
                     <EventTrigger RoutedEvent="UIElement.MouseEnter">
                         <BeginStoryboard><Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Rule" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.4">
+                            <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.35"/>
+                            <DoubleAnimation Storyboard.TargetName="IcScale" Storyboard.TargetProperty="ScaleX" To="1.07" Duration="0:0:0.35">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetName="IcScale" Storyboard.TargetProperty="ScaleY" To="1.07" Duration="0:0:0.35">
                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard></BeginStoryboard>
                     </EventTrigger>
                     <EventTrigger RoutedEvent="UIElement.MouseLeave">
                         <BeginStoryboard><Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Rule" Storyboard.TargetProperty="ScaleX" To="0" Duration="0:0:0.25"/>
+                            <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.62" Duration="0:0:0.4"/>
+                            <DoubleAnimation Storyboard.TargetName="IcScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.4"/>
+                            <DoubleAnimation Storyboard.TargetName="IcScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.4"/>
                         </Storyboard></BeginStoryboard>
                     </EventTrigger>
                 </Border.Triggers>
 
                 <Grid>
-                    <!-- gold rule that draws across the top on hover -->
-                    <Border Height="2" VerticalAlignment="Top" Background="{StaticResource Accent}" RenderTransformOrigin="0,0.5" Margin="-1,-1,-1,0">
-                        <Border.RenderTransform><ScaleTransform x:Name="Rule" ScaleX="0"/></Border.RenderTransform>
+                    <!-- the app's colour, glowing from the top-right corner -->
+                    <Ellipse x:Name="Glow" Width="330" Height="330" HorizontalAlignment="Right" VerticalAlignment="Top"
+                             Margin="0,-150,-120,0" Opacity="0.62" IsHitTestVisible="False">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="{Binding AccentColor}" Offset="0"/>
+                                <GradientStop Color="#00000000" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+
+                    <Grid Width="64" Height="64" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="22,22,0,0"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform><ScaleTransform x:Name="IcScale"/></Grid.RenderTransform>
+                        <v:AppIconTile/>
+                    </Grid>
+
+                    <Border Style="{StaticResource TagBox}" BorderBrush="{Binding StageBrush}" Background="{Binding StageBackground}"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,20,0" Padding="7,1">
+                        <TextBlock Text="{Binding StageText}" FontSize="11" Foreground="{Binding StageBrush}"/>
                     </Border>
 
-                    <StackPanel Margin="20,18,20,20">
-                        <Grid>
-                            <Border Style="{StaticResource TagBox}" BorderBrush="{Binding StageBrush}" Background="{Binding StageBackground}">
-                                <TextBlock Text="{Binding StageText}" FontSize="11" Foreground="{Binding StageBrush}"/>
-                            </Border>
-                            <TextBlock Text="{Binding VersionText}" Style="{StaticResource Hint}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
+                    <ProgressBar Style="{StaticResource Flow}" Value="{Binding Progress, Mode=OneWay}" Maximum="100" VerticalAlignment="Bottom"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource B2V}}"/>
 
-                        <Grid Margin="0,16,0,0">
+                    <StackPanel VerticalAlignment="Bottom" Margin="22,0,20,20">
+                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Rectangle Width="5" Height="5" Fill="{Binding BadgeForeground}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding BadgeText}" FontSize="12" Foreground="{Binding BadgeForeground}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Grid Margin="0,14,0,0">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <v:AppIconTile Width="56" Height="56"/>
-                            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                                    <Rectangle Width="5" Height="5" Fill="{Binding BadgeForeground}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                    <TextBlock Text="{Binding BadgeText}" FontSize="12" Foreground="{Binding BadgeForeground}"/>
-                                </StackPanel>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding VersionText}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding SizeText}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,1,0,0"/>
                             </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource Pill}" Content="{Binding PrimaryText}"
+                                    Padding="14,9" FontSize="12.5" MinWidth="110"
+                                    Background="{Binding PrimaryBrush}" Foreground="{Binding PrimaryForeground}" BorderBrush="{Binding PrimaryBorder}"
+                                    Command="{Binding PrimaryCommand}"/>
                         </Grid>
-
-                        <TextBlock Text="{Binding Description}" Margin="0,16,0,0" FontSize="12.5" LineHeight="18" Height="36"
-                                   Foreground="{StaticResource Muted}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
-
-                        <Border Height="1" Background="{StaticResource Line}" Margin="0,16,0,12"/>
-
-                        <Grid>
-                            <TextBlock Text="{Binding SizeText}" Style="{StaticResource Hint}" FontSize="11.5"/>
-                            <TextBlock Text="{Binding UpdatedText}" Style="{StaticResource Hint}" FontSize="11.5" HorizontalAlignment="Right"/>
-                        </Grid>
-
-                        <ProgressBar Style="{StaticResource Flow}" Value="{Binding Progress, Mode=OneWay}" Maximum="100" Margin="0,12,0,0"
-                                     Visibility="{Binding IsBusy, Converter={StaticResource B2V}}"/>
-
-                        <Button Style="{StaticResource Pill}" Content="{Binding PrimaryText}" Margin="0,14,0,0" Padding="14,10"
-                                Background="{Binding PrimaryBrush}" Foreground="{Binding PrimaryForeground}" BorderBrush="{Binding PrimaryBorder}"
-                                Command="{Binding PrimaryCommand}"/>
                     </StackPanel>
                 </Grid>
             </Border>

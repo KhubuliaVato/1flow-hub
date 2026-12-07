@@ -4,103 +4,87 @@
              xmlns:v="clr-namespace:OneFlowHub.Views"
              xmlns:vm="clr-namespace:OneFlowHub.ViewModels">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="0,0,8,32">
+        <StackPanel Margin="48,96,40,60" MaxWidth="1000" HorizontalAlignment="Left">
 
-            <Grid Margin="0,0,0,14">
-                <TextBlock Text="ხელმისაწვდომი" Style="{StaticResource H2}" VerticalAlignment="Center"/>
-                <Button Style="{StaticResource Pill}" Content="ყველას განახლება" HorizontalAlignment="Right" Padding="16,8"
+            <Grid Margin="0,0,0,34">
+                <TextBlock Text="განახლებები" FontSize="46" FontWeight="ExtraLight" VerticalAlignment="Bottom"/>
+                <Button Style="{StaticResource Pill}" Content="ყველას განახლება" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="20,11"
                         Background="{StaticResource Accent}" Command="{Binding UpdateAllCommand}"
                         Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}"/>
             </Grid>
 
-            <Border Visibility="{Binding NoUpdates, Converter={StaticResource B2V}}" Style="{StaticResource Panel}" Padding="22,18">
-                <StackPanel Orientation="Horizontal">
-                    <Rectangle Width="6" Height="6" Fill="{StaticResource Ok}" Margin="0,0,12,0"/>
-                    <TextBlock Text="ყველა პროგრამა განახლებულია" FontWeight="Medium"/>
-                </StackPanel>
-            </Border>
+            <!-- all up to date -->
+            <StackPanel Orientation="Horizontal" Visibility="{Binding NoUpdates, Converter={StaticResource B2V}}" Margin="0,0,0,10">
+                <Rectangle Width="7" Height="7" Fill="{StaticResource Ok}" Margin="0,0,14,0"/>
+                <TextBlock Text="ყველა პროგრამა განახლებულია" FontSize="16" FontWeight="Light"/>
+            </StackPanel>
 
-            <Border Style="{StaticResource Panel}" Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}">
-                <ItemsControl ItemsSource="{Binding Pending}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:AppVM}">
-                            <Border Padding="20,14" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <v:AppIconTile Width="40" Height="40"/>
-                                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                        <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0">
-                                            <Run Text="{Binding VersionText, Mode=OneWay}"/><Run Text="   ·   "/><Run Text="{Binding SizeText, Mode=OneWay}"/>
-                                        </TextBlock>
-                                    </StackPanel>
-                                    <Button Grid.Column="2" Style="{StaticResource Ghost}" Content="ცვლილებები" Margin="0,0,10,0" Padding="14,8"
-                                            Command="{Binding OpenCommand}"/>
-                                    <Button Grid.Column="3" Style="{StaticResource Pill}" Content="{Binding PrimaryText}" MinWidth="130" Padding="14,8"
-                                            Background="{Binding PrimaryBrush}" Foreground="{Binding PrimaryForeground}" BorderBrush="{Binding PrimaryBorder}"
-                                            Command="{Binding PrimaryCommand}"/>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Border>
-
-            <Grid Margin="0,34,0,14">
-                <TextBlock Text="ისტორია" Style="{StaticResource H2}"/>
-                <Border Height="1" Background="{StaticResource Line}" VerticalAlignment="Bottom" Margin="0,0,0,-10"/>
-            </Grid>
-            <TextBlock Text="ისტორია ჯერ არ ჩანს. შეამოწმე ინტერნეტი და განაახლე სია." Style="{StaticResource Hint}" FontSize="13" Margin="0,10,0,0"
-                       Visibility="{Binding HasFeed, Converter={StaticResource NotB2V}}"/>
-
-            <ItemsControl ItemsSource="{Binding Feed}" Margin="0,10,0,0">
+            <!-- available -->
+            <ItemsControl ItemsSource="{Binding Pending}">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:FeedItem}">
-                        <Border Margin="0,0,0,12" Padding="22,18" Cursor="Hand" BorderThickness="1">
-                            <Border.InputBindings>
-                                <MouseBinding MouseAction="LeftClick" Command="{Binding OpenCommand}"/>
-                            </Border.InputBindings>
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Background" Value="{StaticResource PanelFill}"/>
-                                    <Setter Property="BorderBrush" Value="{StaticResource PanelBorder}"/>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
+                    <DataTemplate DataType="{x:Type vm:AppVM}">
+                        <Border Margin="0,0,0,12" Padding="22,18" BorderThickness="1" BorderBrush="#1FFFFFFF" Background="#0FFFFFFF">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <v:AppIconTile Width="40" Height="40" VerticalAlignment="Top" DataContext="{Binding App}"/>
-                                <StackPanel Grid.Column="1" Margin="16,0,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        <Border Style="{StaticResource TagBox}" BorderBrush="{StaticResource LineHi}" Margin="10,0,0,0" Padding="6,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Tag}" FontSize="11" Foreground="{StaticResource Muted}"/>
-                                        </Border>
-                                        <TextBlock Text="{Binding DateText}" Style="{StaticResource Hint}" Margin="14,0,0,0" VerticalAlignment="Center"/>
-                                    </StackPanel>
+                                <v:AppIconTile Width="52" Height="52"/>
+                                <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15.5"/>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0">
+                                        <Run Text="{Binding VersionText, Mode=OneWay}"/><Run Text="   ·   "/><Run Text="{Binding SizeText, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource Ghost}" Content="ცვლილებები" Margin="0,0,10,0" Padding="18,10"
+                                        Command="{Binding OpenCommand}"/>
+                                <Button Grid.Column="3" Style="{StaticResource Pill}" Content="{Binding PrimaryText}" MinWidth="140" Padding="18,10"
+                                        Background="{Binding PrimaryBrush}" Foreground="{Binding PrimaryForeground}" BorderBrush="{Binding PrimaryBorder}"
+                                        Command="{Binding PrimaryCommand}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- history -->
+            <TextBlock Text="ისტორია" FontSize="15" FontWeight="Medium" Margin="0,40,0,14"/>
+            <TextBlock Text="ისტორია ჯერ არ ჩანს. შეამოწმე ინტერნეტი და განაახლე სია." Style="{StaticResource Hint}" FontSize="13"
+                       Visibility="{Binding HasFeed, Converter={StaticResource NotB2V}}"/>
+
+            <ItemsControl ItemsSource="{Binding Feed}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:FeedItem}">
+                        <Border Padding="0,22" Cursor="Hand" BorderBrush="#18FFFFFF" BorderThickness="0,1,0,0" Background="Transparent">
+                            <Border.InputBindings>
+                                <MouseBinding MouseAction="LeftClick" Command="{Binding OpenCommand}"/>
+                            </Border.InputBindings>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Tag}" FontSize="22" FontWeight="ExtraLight"/>
+                                    <TextBlock Text="{Binding DateText}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,4,0,0" TextWrapping="Wrap" MaxWidth="130"/>
+                                </StackPanel>
+                                <v:AppIconTile Grid.Column="1" Width="38" Height="38" VerticalAlignment="Top" DataContext="{Binding App}"/>
+                                <StackPanel Grid.Column="2" Margin="18,0,0,0">
+                                    <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" FontSize="14.5"/>
                                     <ItemsControl ItemsSource="{Binding Lines}" Margin="0,10,0,0">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Grid Margin="0,0,0,6">
+                                                <Grid Margin="0,0,0,7">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Rectangle Width="4" Height="4" Fill="{StaticResource Accent}" Margin="0,8,10,0" VerticalAlignment="Top"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="12.5" LineHeight="19" Foreground="#C7C4BD"
-                                                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="38"/>
+                                                    <Rectangle Width="4" Height="4" Fill="{StaticResource Accent}" Margin="0,8,11,0" VerticalAlignment="Top"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="13" LineHeight="20" Foreground="#C0BDB6"
+                                                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="40"/>
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>

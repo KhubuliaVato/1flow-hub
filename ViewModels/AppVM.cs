@@ -42,6 +42,7 @@ public sealed class AppVM : Bindable
         var p = Palette[index % Palette.Length];
         AccentFrom = (Color)ColorConverter.ConvertFromString(p.a);
         AccentTo = (Color)ColorConverter.ConvertFromString(p.b);
+        _accent = AccentFrom;
 
         PrimaryCommand = new RelayCommand(_ => PrimaryAsync(), _ => !IsBusy && !_loading && PrimaryEnabled);
         OpenCommand = new RelayCommand(_ => _host.OpenDetails(this));
@@ -68,6 +69,10 @@ public sealed class AppVM : Bindable
     public string Glyph => string.IsNullOrWhiteSpace(Entry.IconText) ? Name[..1].ToUpperInvariant() : Entry.IconText!;
     public Color AccentFrom { get; }
     public Color AccentTo { get; }
+
+    private Color _accent;
+    /// <summary>Ambient colour of the app: the dominant vivid colour of its icon (palette colour until the icon loads).</summary>
+    public Color AccentColor { get => _accent; private set => Set(ref _accent, value); }
     public ImageSource? Icon { get => _icon; private set { if (Set(ref _icon, value)) { Raise(nameof(HasIcon)); Raise(nameof(ShowGlyph)); } } }
     public bool HasIcon => _icon != null;
     public bool ShowGlyph => _icon == null;
@@ -240,8 +245,47 @@ public sealed class AppVM : Bindable
             bmp.EndInit();
             bmp.Freeze();
             Icon = bmp;
+            AccentColor = Dominant(bmp);
         }
         catch { /* glyph fallback stays */ }
+    }
+
+    /// <summary>Weighted average of the vivid, bright pixels, pushed to a rich saturation so it glows on a dark surface.</summary>
+    private static Color Dominant(BitmapSource src)
+    {
+        try
+        {
+            var fc = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+            int w = fc.PixelWidth, h = fc.PixelHeight, stride = w * 4;
+            var px = new byte[h * stride];
+            fc.CopyPixels(px, stride, 0);
+            double r = 0, g = 0, b = 0, wt = 0;
+            for (int i = 0; i < px.Length; i += 8)
+            {
+                if (px[i + 3] < 200) continue;
+                double B = px[i] / 255.0, G = px[i + 1] / 255.0, R = px[i + 2] / 255.0;
+                double max = Math.Max(R, Math.Max(G, B)), min = Math.Min(R, Math.Min(G, B));
+                double s = max <= 0 ? 0 : (max - min) / max;
+                double k = s * s * max * max * max;
+                r += R * k; g += G * k; b += B * k; wt += k;
+            }
+            if (wt < 1e-6) return Color.FromRgb(0xC8, 0xA9, 0x6B);
+            r /= wt; g /= wt; b /= wt;
+
+            // HSV boost
+            double mx = Math.Max(r, Math.Max(g, b)), mn = Math.Min(r, Math.Min(g, b)), d = mx - mn;
+            double hue = d == 0 ? 0 : mx == r ? ((g - b) / d) % 6 : mx == g ? (b - r) / d + 2 : (r - g) / d + 4;
+            if (hue < 0) hue += 6;
+            double sat = Math.Clamp((mx <= 0 ? 0 : d / mx) * 1.1, 0.65, 1.0), val = Math.Max(mx, 0.92);
+            double c = val * sat, x = c * (1 - Math.Abs(hue % 2 - 1)), m = val - c;
+            (double R2, double G2, double B2) = (int)hue switch
+            {
+                0 => (c, x, 0.0), 1 => (x, c, 0.0), 2 => (0.0, c, x),
+                3 => (0.0, x, c), 4 => (x, 0.0, c), _ => (c, 0.0, x),
+            };
+            return Color.FromRgb((byte)((R2 + m) * 255), (byte)((G2 + m) * 255), (byte)((B2 + m) * 255));
+        }
+        catch { return Color.FromRgb(0xC8, 0xA9, 0x6B); }
     }
 
     private void RaiseState()

@@ -19,18 +19,30 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- header -->
-        <Border Padding="28,24,18,22" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
-            <Grid>
+        <!-- header washed in the app's colour -->
+        <Grid>
+            <Border Opacity="0.5" IsHitTestVisible="False">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.9,0.0" GradientOrigin="0.9,0.0" RadiusX="0.9" RadiusY="1.5">
+                        <GradientStop Color="{Binding AccentColor}" Offset="0"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </RadialGradientBrush>
+                </Border.Background>
+            </Border>
+            <Grid Margin="30,28,18,24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <v:AppIconTile Width="64" Height="64"/>
-                <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="Light" TextTrimming="CharacterEllipsis"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <v:AppIconTile Width="84" Height="84">
+                    <v:AppIconTile.Effect>
+                        <DropShadowEffect Color="{Binding AccentColor}" BlurRadius="40" ShadowDepth="0" Opacity="0.45"/>
+                    </v:AppIconTile.Effect>
+                </v:AppIconTile>
+                <StackPanel Grid.Column="1" Margin="22,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="26" FontWeight="ExtraLight" TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                         <Border Style="{StaticResource TagBox}" BorderBrush="{Binding StageBrush}" Background="{Binding StageBackground}" Padding="6,1">
                             <TextBlock Text="{Binding StageText}" FontSize="11" Foreground="{Binding StageBrush}"/>
                         </Border>
@@ -40,52 +52,51 @@
                 </StackPanel>
                 <Button Grid.Column="2" Style="{StaticResource IconBtn}" Content="&#xE8BB;" FontSize="11" VerticalAlignment="Top" Click="OnClose"/>
             </Grid>
-        </Border>
+        </Grid>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="28,22,28,22">
-                <TextBlock Text="{Binding Description}" FontSize="13.5" LineHeight="21" Foreground="#C7C4BD" TextWrapping="Wrap"/>
+            <StackPanel Margin="30,6,30,24">
+                <TextBlock Text="{Binding Description}" FontSize="14" LineHeight="22" Foreground="#C0BDB6" TextWrapping="Wrap"/>
 
-                <Border Visibility="{Binding HasStageNote, Converter={StaticResource B2V}}" Margin="0,18,0,0" Padding="16,12"
+                <Border Visibility="{Binding HasStageNote, Converter={StaticResource B2V}}" Margin="0,20,0,0" Padding="16,12"
                         Background="{Binding StageBackground}" BorderBrush="{Binding StageBrush}" BorderThickness="2,0,0,0">
                     <TextBlock Text="{Binding StageNote}" FontSize="12.5" LineHeight="19" TextWrapping="Wrap" Foreground="{Binding StageBrush}"/>
                 </Border>
 
-                <StackPanel Visibility="{Binding IsBusy, Converter={StaticResource B2V}}" Margin="0,18,0,0">
+                <StackPanel Visibility="{Binding IsBusy, Converter={StaticResource B2V}}" Margin="0,20,0,0">
                     <TextBlock Text="{Binding StatusText}" Style="{StaticResource Hint}"/>
                     <ProgressBar Style="{StaticResource Flow}" Value="{Binding Progress, Mode=OneWay}" Maximum="100" Margin="0,8,0,0"/>
                 </StackPanel>
 
-                <!-- facts -->
-                <TextBlock Text="ინფორმაცია" Style="{StaticResource Overline}" Margin="0,28,0,10"/>
-                <Border Style="{StaticResource Panel}" Padding="18,4">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/>
-                        </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="დაინსტალირებული ვერსია" Style="{StaticResource Key}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding InstalledVersionText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="1" Text="ბოლო ვერსია" Style="{StaticResource Key}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LatestVersionText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="2" Text="გამოშვების თარიღი" Style="{StaticResource Key}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding UpdatedText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="3" Text="ზომა" Style="{StaticResource Key}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SizeText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="4" Text="დაინსტალირებულია" Style="{StaticResource Key}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding InstalledText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
-                        <Border Grid.Row="0" Grid.ColumnSpan="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"/>
-                        <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"/>
-                        <Border Grid.Row="2" Grid.ColumnSpan="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"/>
-                        <Border Grid.Row="3" Grid.ColumnSpan="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"/>
-                    </Grid>
-                </Border>
+                <!-- facts: plain rows, no boxes -->
+                <TextBlock Text="ინფორმაცია" Style="{StaticResource Overline}" Margin="0,30,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/>
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Grid.ColumnSpan="2" BorderBrush="#18FFFFFF" BorderThickness="0,0,0,1"/>
+                    <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="#18FFFFFF" BorderThickness="0,0,0,1"/>
+                    <Border Grid.Row="2" Grid.ColumnSpan="2" BorderBrush="#18FFFFFF" BorderThickness="0,0,0,1"/>
+                    <Border Grid.Row="3" Grid.ColumnSpan="2" BorderBrush="#18FFFFFF" BorderThickness="0,0,0,1"/>
+                    <Border Grid.Row="4" Grid.ColumnSpan="2" BorderBrush="#18FFFFFF" BorderThickness="0,0,0,1"/>
+                    <TextBlock Grid.Row="0" Text="დაინსტალირებული ვერსია" Style="{StaticResource Key}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding InstalledVersionText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Text="ბოლო ვერსია" Style="{StaticResource Key}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LatestVersionText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Text="გამოშვების თარიღი" Style="{StaticResource Key}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding UpdatedText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Text="ზომა" Style="{StaticResource Key}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SizeText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="4" Text="დაინსტალირებულია" Style="{StaticResource Key}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding InstalledText}" Style="{StaticResource Val}" VerticalAlignment="Center"/>
+                </Grid>
 
                 <!-- changes -->
-                <TextBlock Text="ცვლილებები" Style="{StaticResource Overline}" Margin="0,30,0,10"/>
+                <TextBlock Text="ცვლილებები" Style="{StaticResource Overline}" Margin="0,32,0,12"/>
                 <ScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden" Margin="0,0,0,14">
                     <ItemsControl ItemsSource="{Binding Tabs}">
                         <ItemsControl.ItemsPanel>
@@ -98,9 +109,9 @@
                                         CommandParameter="{Binding}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource Ghost}">
-                                            <Setter Property="Padding" Value="12,6"/>
+                                            <Setter Property="Padding" Value="13,6"/>
                                             <Setter Property="FontSize" Value="12"/>
-                                            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                            <Setter Property="BorderBrush" Value="#26FFFFFF"/>
                                             <Setter Property="Foreground" Value="{StaticResource Muted}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
@@ -117,14 +128,14 @@
                     </ItemsControl>
                 </ScrollViewer>
 
-                <TextBlock Text="{Binding SelectedDate}" Style="{StaticResource Hint}" Margin="0,0,0,12"/>
+                <TextBlock Text="{Binding SelectedDate}" Style="{StaticResource Hint}" Margin="0,0,0,14"/>
                 <ItemsControl ItemsSource="{Binding SelectedNotes}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="0,0,0,9">
-                                <TextBlock Text="{Binding Text}" FontSize="13" FontWeight="SemiBold" Margin="0,10,0,0" Foreground="{StaticResource AccentText}"
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="{Binding Text}" FontSize="13.5" FontWeight="SemiBold" Margin="0,10,0,0" Foreground="{StaticResource AccentText}"
                                            TextWrapping="Wrap" Visibility="{Binding IsHeading, Converter={StaticResource B2V}}"/>
-                                <TextBlock Text="{Binding Text}" FontSize="12.5" LineHeight="19" Foreground="#C7C4BD" TextWrapping="Wrap"
+                                <TextBlock Text="{Binding Text}" FontSize="13" LineHeight="20" Foreground="#C0BDB6" TextWrapping="Wrap"
                                            Visibility="{Binding IsText, Converter={StaticResource B2V}}"/>
                                 <Grid Visibility="{Binding IsBullet, Converter={StaticResource B2V}}">
                                     <Grid.ColumnDefinitions>
@@ -132,12 +143,12 @@
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Rectangle Width="4" Height="4" Fill="{StaticResource Accent}" Margin="0,8,11,0" VerticalAlignment="Top"/>
+                                    <Rectangle Width="4" Height="4" Fill="{StaticResource Accent}" Margin="0,8,12,0" VerticalAlignment="Top"/>
                                     <Border Grid.Column="1" Visibility="{Binding HasTag, Converter={StaticResource B2V}}" Style="{StaticResource TagBox}"
-                                            BorderBrush="{StaticResource LineHi}" Margin="0,1,9,0" Padding="6,0" VerticalAlignment="Top">
+                                            BorderBrush="#33FFFFFF" Margin="0,1,10,0" Padding="6,0" VerticalAlignment="Top">
                                         <TextBlock Text="{Binding Tag}" FontSize="11" Foreground="{StaticResource Muted}"/>
                                     </Border>
-                                    <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="12.5" LineHeight="19" Foreground="#C7C4BD" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="13" LineHeight="20" Foreground="#C0BDB6" TextWrapping="Wrap"/>
                                 </Grid>
                             </Grid>
                         </DataTemplate>
@@ -147,19 +158,19 @@
         </ScrollViewer>
 
         <!-- actions -->
-        <Border Grid.Row="2" Padding="28,16,28,20" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Background="#09090A">
+        <Border Grid.Row="2" Padding="30,18,30,22" BorderBrush="#18FFFFFF" BorderThickness="0,1,0,0" Background="#080809">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Button Style="{StaticResource Pill}" Content="{Binding PrimaryText}" Padding="16,12"
+                <Button Style="{StaticResource Pill}" Content="{Binding PrimaryText}" Padding="16,13" FontSize="14"
                         Background="{Binding PrimaryBrush}" Foreground="{Binding PrimaryForeground}" BorderBrush="{Binding PrimaryBorder}"
                         Command="{Binding PrimaryCommand}"/>
-                <Button Grid.Column="1" Style="{StaticResource Ghost}" Content="საქაღალდე" Margin="10,0,0,0" Padding="16,12"
+                <Button Grid.Column="1" Style="{StaticResource Ghost}" Content="საქაღალდე" Margin="10,0,0,0" Padding="18,13"
                         Command="{Binding LocateCommand}"/>
-                <Button Grid.Column="2" Style="{StaticResource Ghost}" Content="{Binding RemoveText}" Margin="10,0,0,0" Padding="16,12"
+                <Button Grid.Column="2" Style="{StaticResource Ghost}" Content="{Binding RemoveText}" Margin="10,0,0,0" Padding="18,13"
                         Command="{Binding RemoveCommand}"/>
             </Grid>
         </Border>
