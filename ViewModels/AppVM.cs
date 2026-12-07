@@ -57,12 +57,8 @@ public sealed class AppVM : Bindable
     public bool IsBeta => string.Equals(Entry.Status, "beta", StringComparison.OrdinalIgnoreCase);
     public bool IsReady => !IsSoon && !IsBeta;
     public string StageText => IsSoon ? "მალე დარელიზდება" : IsBeta ? "სატესტო რეჟიმში" : "გამოყენებისთვის მზა";
-    public Brush StageBrush => Frozen(new SolidColorBrush(IsSoon ? Color.FromRgb(0x7F, 0xB0, 0xFF)
-                                                          : IsBeta ? Color.FromRgb(0xD9, 0xA4, 0x41)
-                                                          : Color.FromRgb(0x4C, 0xB9, 0x63)));
-    public Brush StageBackground => Frozen(new SolidColorBrush(IsSoon ? Color.FromArgb(0x26, 0x7F, 0xB0, 0xFF)
-                                                               : IsBeta ? Color.FromArgb(0x26, 0xD9, 0xA4, 0x41)
-                                                               : Color.FromArgb(0x24, 0x4C, 0xB9, 0x63)));
+    public Brush StageBrush => Frozen(IsSoon ? Rgb(0x8F, 0xA8, 0xC8) : IsBeta ? Rgb(0xD6, 0xA8, 0x5C) : Rgb(0x7F, 0xB8, 0x8A));
+    public Brush StageBackground => Frozen(IsSoon ? Rgb(0x8F, 0xA8, 0xC8, 0x14) : IsBeta ? Rgb(0xD6, 0xA8, 0x5C, 0x14) : Rgb(0x7F, 0xB8, 0x8A, 0x12));
     public string StageNote => IsSoon ? "ეს პროგრამა მალე დარელიზდება. ჩამოტვირთვა ჯერ გამორთულია."
                                : IsBeta ? "პროგრამა სატესტო რეჟიმშია — შესაძლოა ხარვეზები გამოჩნდეს. რჩევას ან შეცდომებს გვატყობინე."
                                : "";
@@ -116,15 +112,23 @@ public sealed class AppVM : Bindable
         : Latest != null ? "დაინსტალირება"
         : "მიუწვდომელია";
 
+    private static SolidColorBrush Rgb(byte r, byte g, byte b2, byte a = 255) => new(Color.FromArgb(a, r, g, b2));
+
     public Brush PrimaryBrush =>
-        _busy || Unavailable ? Frozen(new SolidColorBrush(Color.FromRgb(0x2B, 0x2B, 0x30)))
-        : IsInstalled && !HasUpdate ? Frozen(new SolidColorBrush(Color.FromRgb(0x2F, 0x2F, 0x35)))
-        : Frozen(new SolidColorBrush(Color.FromRgb(0x4F, 0x8E, 0xF7)));
+        _busy || Unavailable ? Frozen(Rgb(0x17, 0x17, 0x1A))
+        : IsInstalled && !HasUpdate ? Frozen(new SolidColorBrush(Colors.Transparent))
+        : HasUpdate ? Frozen(Rgb(0xC8, 0xA9, 0x6B))
+        : Frozen(Rgb(0xEC, 0xE7, 0xDC));
 
     public Brush PrimaryForeground =>
-        _busy || Unavailable ? Frozen(new SolidColorBrush(Color.FromRgb(0x9C, 0x9C, 0xA6)))
-        : IsInstalled && !HasUpdate ? Frozen(new SolidColorBrush(Color.FromRgb(0xED, 0xED, 0xEF)))
-        : Frozen(new SolidColorBrush(Colors.White));
+        _busy || Unavailable ? Frozen(Rgb(0x6E, 0x6C, 0x68))
+        : IsInstalled && !HasUpdate ? Frozen(Rgb(0xED, 0xEB, 0xE6))
+        : Frozen(Rgb(0x0B, 0x0B, 0x0C));
+
+    public Brush PrimaryBorder =>
+        _busy || Unavailable ? Frozen(Rgb(0x26, 0x26, 0x2A))
+        : IsInstalled && !HasUpdate ? Frozen(Rgb(0x4A, 0x4A, 0x50))
+        : Frozen(new SolidColorBrush(Colors.Transparent));
 
     private static Brush Frozen(Brush b) { b.Freeze(); return b; }
 
@@ -155,13 +159,13 @@ public sealed class AppVM : Bindable
         : Latest != null ? "ხელმისაწვდომია"
         : "მიუწვდომელია";
 
-    public Brush BadgeBackground => Frozen(new SolidColorBrush(Color.FromArgb(0x24, 255, 255, 255)));
+    public Brush BadgeBackground => Frozen(Rgb(255, 255, 255, 0x14));
 
     public Brush BadgeForeground =>
-        _busy ? Frozen(new SolidColorBrush(Color.FromRgb(0x7F, 0xB0, 0xFF)))
-        : HasUpdate ? Frozen(new SolidColorBrush(Color.FromRgb(0xD9, 0xA4, 0x41)))
-        : IsInstalled ? Frozen(new SolidColorBrush(Color.FromRgb(0x4C, 0xB9, 0x63)))
-        : Frozen(new SolidColorBrush(Color.FromRgb(0x9C, 0x9C, 0xA6)));
+        _busy ? Frozen(Rgb(0xC8, 0xA9, 0x6B))
+        : HasUpdate ? Frozen(Rgb(0xC8, 0xA9, 0x6B))
+        : IsInstalled ? Frozen(Rgb(0x7F, 0xB8, 0x8A))
+        : Frozen(Rgb(0x8E, 0x8C, 0x87));
 
     public bool Matches(string q) =>
         string.IsNullOrWhiteSpace(q)
@@ -245,7 +249,7 @@ public sealed class AppVM : Bindable
         foreach (var n in new[]
         {
             nameof(IsLoading), nameof(IsInstalled), nameof(InstalledTag), nameof(HasUpdate), nameof(Unavailable),
-            nameof(VersionText), nameof(StatusText), nameof(PrimaryText), nameof(PrimaryBrush), nameof(PrimaryForeground),
+            nameof(VersionText), nameof(StatusText), nameof(PrimaryText), nameof(PrimaryBrush), nameof(PrimaryForeground), nameof(PrimaryBorder),
             nameof(BadgeText), nameof(BadgeBackground), nameof(BadgeForeground), nameof(SizeText), nameof(UpdatedText),
             nameof(UpdatedAgo), nameof(InstalledText), nameof(LatestSummary), nameof(LatestVersionText), nameof(InstalledVersionText),
             nameof(PrimaryEnabledUi),
