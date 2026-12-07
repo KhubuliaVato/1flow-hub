@@ -54,7 +54,7 @@ public partial class MainWindow : Window
         switch (e.PropertyName)
         {
             case nameof(MainVM.Page): ShowPage(_vm.Page); break;
-            case nameof(MainVM.HasDetails): AnimateDrawer(_vm.HasDetails); break;
+            case nameof(MainVM.HasDetails): AnimateAppPage(_vm.HasDetails); break;
             case nameof(MainVM.ToastOn): AnimateToast(_vm.ToastOn); break;
         }
     }
@@ -82,26 +82,21 @@ public partial class MainWindow : Window
             new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320)) { BeginTime = TimeSpan.FromMilliseconds(110), EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 
-    // ── details drawer: scrim fades, panel slides from the right
-    private void AnimateDrawer(bool open)
+    // ── an app's own window: crossfades over the current page
+    private void AnimateAppPage(bool open)
     {
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         if (open)
         {
-            DrawerHost.Opacity = 0;
-            DrawerHost.Visibility = Visibility.Visible;
-            DrawerHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
-            DrawerShift.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(DrawerPanel.Width, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
+            AppPageHost.Opacity = 0;
+            AppPageHost.Visibility = Visibility.Visible;
+            AppPageHost.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         }
         else
         {
-            DrawerShift.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(0, DrawerPanel.Width, TimeSpan.FromMilliseconds(260))
-                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn } });
-            var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(260));
-            fade.Completed += (_, _) => { if (!_vm.HasDetails) DrawerHost.Visibility = Visibility.Collapsed; };
-            DrawerHost.BeginAnimation(OpacityProperty, fade);
+            var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
+            fade.Completed += (_, _) => { if (!_vm.HasDetails) AppPageHost.Visibility = Visibility.Collapsed; };
+            AppPageHost.BeginAnimation(OpacityProperty, fade);
         }
     }
 
@@ -113,8 +108,6 @@ public partial class MainWindow : Window
             new DoubleAnimation(on ? 0 : 16, TimeSpan.FromMilliseconds(340)) { EasingFunction = ease });
     }
 
-    private void OnScrimDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => _vm.Details = null;
-    private void OnPanelDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => e.Handled = true;
 
     // ── caption buttons
     private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

@@ -48,6 +48,8 @@ public sealed class MainVM : Bindable
     public ObservableCollection<AppVM> Apps { get; } = new();
     public ObservableCollection<FeedItem> Feed { get; } = new();
     public ObservableCollection<AppVM> Installed { get; } = new();
+    public ObservableCollection<AppVM> HomeApps { get; } = new();
+    public bool HasMoreApps => Apps.Count > 5;
     public ObservableCollection<AppVM> Pending { get; } = new();
     public ObservableCollection<FeedItem> Recent { get; } = new();
     public ICollectionView Library { get; }
@@ -66,7 +68,7 @@ public sealed class MainVM : Bindable
         };
 
         RefreshCommand = new RelayCommand(_ => LoadAsync(force: true));
-        PageCommand = new RelayCommand(p => Page = int.Parse((string)p!));
+        PageCommand = new RelayCommand(p => { Details = null; Page = int.Parse((string)p!); });
         FilterCommand = new RelayCommand(p => Filter = int.Parse((string)p!));
         ViewCommand = new RelayCommand(p => ViewList = (string)p! == "list");
         CloseDetailsCommand = new RelayCommand(_ => Details = null);
@@ -249,6 +251,10 @@ public sealed class MainVM : Bindable
 
     private void RebuildDerived()
     {
+        HomeApps.Clear();
+        foreach (var a in Apps.Take(5)) HomeApps.Add(a);
+        Raise(nameof(HasMoreApps));
+
         // quick-launch + pending updates
         Installed.Clear();
         foreach (var a in Apps.Where(a => a.IsInstalled)) Installed.Add(a);
