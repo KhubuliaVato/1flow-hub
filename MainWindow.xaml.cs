@@ -32,8 +32,15 @@ public partial class MainWindow : Window
         StateChanged += (_, _) => Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
         Closing += OnWindowClosing;
         vm.PropertyChanged += OnVmChanged;
+        Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => PlaceTabIndicator(animate: false)), System.Windows.Threading.DispatcherPriority.Loaded);
         PreviewKeyDown += (_, e) =>
         {
+            if (e.Key == System.Windows.Input.Key.K && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
+            {
+                SearchInput.Focus();
+                SearchInput.SelectAll();
+                e.Handled = true;
+            }
             if (e.Key == System.Windows.Input.Key.Escape && _vm.HasDetails) _vm.Details = null;
         };
     }
@@ -53,7 +60,7 @@ public partial class MainWindow : Window
     {
         switch (e.PropertyName)
         {
-            case nameof(MainVM.Page): ShowPage(_vm.Page); break;
+            case nameof(MainVM.Page): ShowPage(_vm.Page); PlaceTabIndicator(animate: true); break;
             case nameof(MainVM.HasDetails): AnimateAppPage(_vm.HasDetails); break;
             case nameof(MainVM.ToastOn): AnimateToast(_vm.ToastOn); break;
         }
@@ -80,6 +87,39 @@ public partial class MainWindow : Window
         page.Visibility = Visibility.Visible;
         page.BeginAnimation(OpacityProperty,
             new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320)) { BeginTime = TimeSpan.FromMilliseconds(110), EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    // ── gold indicator glides under the active tab
+    private void OnTabsSizeChanged(object sender, SizeChangedEventArgs e) => PlaceTabIndicator(animate: false);
+
+    private void PlaceTabIndicator(bool animate)
+    {
+        var tabs = new FrameworkElement[] { TabHome, TabLibrary, TabUpdates };
+        int page = _vm.Page;
+        bool show = page >= 0 && page < tabs.Length && tabs[page].ActualWidth > 0;
+        double opacity = show ? 1 : 0;
+        if (show)
+        {
+            var t = tabs[page];
+            double x = t.TransformToAncestor(TabsGrid).Transform(new Point(0, 0)).X, w = t.ActualWidth;
+            Glide(TabIndX, TabInd, x, w, animate);
+            Glide(TabGlowX, TabGlow, x, w, animate);
+        }
+        TabInd.BeginAnimation(OpacityProperty, new DoubleAnimation(opacity, TimeSpan.FromMilliseconds(animate ? 260 : 1)));
+        TabGlow.BeginAnimation(OpacityProperty, new DoubleAnimation(opacity, TimeSpan.FromMilliseconds(animate ? 260 : 1)));
+    }
+
+    private static void Glide(TranslateTransform tt, FrameworkElement el, double x, double w, bool animate)
+    {
+        if (!animate)
+        {
+            tt.BeginAnimation(TranslateTransform.XProperty, null); tt.X = x;
+            el.BeginAnimation(WidthProperty, null); el.Width = w;
+            return;
+        }
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        tt.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(x, TimeSpan.FromMilliseconds(460)) { EasingFunction = ease });
+        el.BeginAnimation(WidthProperty, new DoubleAnimation(w, TimeSpan.FromMilliseconds(460)) { EasingFunction = ease });
     }
 
     // ── an app's own window: crossfades over the current page

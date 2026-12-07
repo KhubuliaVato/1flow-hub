@@ -342,6 +342,82 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- top navigation tab: no own underline, a sliding gold indicator lives in the window -->
+        <Style x:Key="NavTab" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Padding" Value="22,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Height="42" Background="Transparent">
+                            <Border x:Name="Hv" Background="#0DFFFFFF" Opacity="0"/>
+                            <TextBlock x:Name="Tx" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{TemplateBinding FontSize}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tx" Property="Foreground" Value="{StaticResource Text}"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Hv" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/></Storyboard></BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Hv" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3"/></Storyboard></BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Tx" Property="Foreground" Value="White"/>
+                                <Setter TargetName="Tx" Property="FontWeight" Value="Medium"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GearBtn" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Hv" Background="#12FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Opacity="0"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"
+                                              RenderTransformOrigin="0.5,0.5">
+                                <ContentPresenter.RenderTransform><RotateTransform x:Name="Rot"/></ContentPresenter.RenderTransform>
+                            </ContentPresenter>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hv" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
+                                        <DoubleAnimation Storyboard.TargetName="Rot" Storyboard.TargetProperty="Angle" To="90" Duration="0:0:0.6">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hv" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3"/>
+                                        <DoubleAnimation Storyboard.TargetName="Rot" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0.6">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="TopTab" TargetType="RadioButton" BasedOn="{StaticResource Chip}">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Margin" Value="0,0,34,0"/>
@@ -388,19 +464,32 @@
                                            VerticalAlignment="Center" Margin="12,0,0,0"/>
                                 <TextBlock x:Name="Hint" Text="ძებნა…" Foreground="{StaticResource Dim}" VerticalAlignment="Center"
                                            Margin="36,0,0,0" IsHitTestVisible="False"/>
-                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="36,0,32,0" Focusable="False"
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="36,0,70,0" Focusable="False"
                                               HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                <Border x:Name="KeyHint" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Padding="6,1"
+                                        BorderBrush="#2AFFFFFF" BorderThickness="1" Visibility="Collapsed" IsHitTestVisible="False">
+                                    <TextBlock Text="Ctrl K" FontSize="10.5" Foreground="{StaticResource Dim}"/>
+                                </Border>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="Text" Value="">
                                 <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
                             </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="Text" Value=""/>
+                                    <Condition Property="IsKeyboardFocused" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="KeyHint" Property="Visibility" Value="Visible"/>
+                            </MultiTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource LineHi}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#141416"/>
                             </Trigger>
-                            <Trigger Property="IsFocused" Value="True">
+                            <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#161618"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -531,9 +620,10 @@
                         <v:AppIconTile/>
                     </Grid>
 
-                    <Border Style="{StaticResource TagBox}" BorderBrush="{Binding StageBrush}" Background="{Binding StageBackground}"
-                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,20,0" Padding="7,1">
-                        <TextBlock Text="{Binding StageText}" FontSize="11" Foreground="{Binding StageBrush}"/>
+                    <!-- corner label: flush with the tile edge, tinted by the release stage -->
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{Binding StageBackground}"
+                            BorderBrush="{Binding StageLine}" BorderThickness="1,0,0,1" Padding="11,6,12,6">
+                        <TextBlock Text="{Binding StageText}" FontSize="11" FontWeight="Medium" Foreground="{Binding StageBrush}"/>
                     </Border>
 
                     <ProgressBar Style="{StaticResource Flow}" Value="{Binding Progress, Mode=OneWay}" Maximum="100" VerticalAlignment="Bottom"
@@ -542,8 +632,9 @@
                     <StackPanel VerticalAlignment="Bottom" Margin="22,0,20,20">
                         <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <Rectangle Width="5" Height="5" Fill="{Binding BadgeForeground}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock Text="{Binding BadgeText}" FontSize="12" Foreground="{Binding BadgeForeground}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding BadgeGlyph}" FontFamily="{StaticResource Icons}" FontSize="11" Foreground="{Binding BadgeForeground}"
+                                       VerticalAlignment="Center" Margin="0,1,8,0"/>
+                            <TextBlock Text="{Binding BadgeText}" FontSize="12.5" Foreground="{Binding BadgeForeground}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                         <Grid Margin="0,14,0,0">
                             <Grid.ColumnDefinitions>

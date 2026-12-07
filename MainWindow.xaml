@@ -58,23 +58,42 @@
                     </TextBlock>
                 </StackPanel>
 
-                <!-- tabs -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-                    <RadioButton Style="{StaticResource TopTab}" Content="მთავარი" GroupName="nav"
-                                 IsChecked="{Binding IsHome, Mode=OneWay}" Command="{Binding PageCommand}" CommandParameter="0"/>
-                    <RadioButton Style="{StaticResource TopTab}" Content="აპლიკაციები" GroupName="nav"
-                                 IsChecked="{Binding IsLibrary, Mode=OneWay}" Command="{Binding PageCommand}" CommandParameter="1"/>
-                    <Grid>
-                        <RadioButton Style="{StaticResource TopTab}" Content="განახლებები" GroupName="nav" Margin="0,0,34,0"
-                                     IsChecked="{Binding IsUpdates, Mode=OneWay}" Command="{Binding PageCommand}" CommandParameter="2"/>
-                        <Border Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}" HorizontalAlignment="Right"
-                                VerticalAlignment="Center" Margin="0,-2,6,0" MinWidth="18" Height="18" Background="{StaticResource Accent}"
-                                IsHitTestVisible="False">
-                            <TextBlock Text="{Binding UpdateCount}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Ink}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5,0"/>
+                <!-- tabs: a quiet frame with one gold indicator that glides between them -->
+                <Border Grid.Column="1" VerticalAlignment="Center" BorderBrush="#16FFFFFF" BorderThickness="1" Background="#0AFFFFFF"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Grid x:Name="TabsGrid" SizeChanged="OnTabsSizeChanged">
+                        <Border x:Name="TabGlow" Height="34" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="80" IsHitTestVisible="False">
+                            <Border.RenderTransform><TranslateTransform x:Name="TabGlowX"/></Border.RenderTransform>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                                    <GradientStop Color="#33C8A96B" Offset="0"/>
+                                    <GradientStop Color="#00C8A96B" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                         </Border>
+                        <Border x:Name="TabInd" Height="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="80"
+                                Background="{StaticResource Accent}" IsHitTestVisible="False">
+                            <Border.RenderTransform><TranslateTransform x:Name="TabIndX"/></Border.RenderTransform>
+                        </Border>
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="TabHome" Style="{StaticResource NavTab}" Content="მთავარი" GroupName="nav"
+                                         IsChecked="{Binding IsHome, Mode=OneWay}" Command="{Binding PageCommand}" CommandParameter="0"/>
+                            <RadioButton x:Name="TabLibrary" Style="{StaticResource NavTab}" Content="აპლიკაციები" GroupName="nav"
+                                         IsChecked="{Binding IsLibrary, Mode=OneWay}" Command="{Binding PageCommand}" CommandParameter="1"/>
+                            <Grid>
+                                <RadioButton x:Name="TabUpdates" Style="{StaticResource NavTab}" Content="განახლებები" GroupName="nav"
+                                             IsChecked="{Binding IsUpdates, Mode=OneWay}" Command="{Binding PageCommand}" CommandParameter="2"
+                                             Padding="22,0,42,0"/>
+                                <Border Visibility="{Binding HasUpdates, Converter={StaticResource B2V}}" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" Margin="0,0,14,0" MinWidth="18" Height="18" Background="{StaticResource Accent}"
+                                        IsHitTestVisible="False">
+                                    <TextBlock Text="{Binding UpdateCount}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Ink}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5,0"/>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
                     </Grid>
-                </StackPanel>
+                </Border>
 
                 <!-- right side -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -88,26 +107,32 @@
                             BorderBrush="{StaticResource Accent}" Foreground="{StaticResource Accent}" Command="{Binding HubUpdateCommand}"
                             ToolTip="HUB-ის ახალი ვერსია — დააჭირე განახლებისთვის"/>
 
-                    <Grid Width="240">
-                        <TextBox Style="{StaticResource Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Grid x:Name="SearchBox" Width="240">
+                        <TextBox x:Name="SearchInput" Style="{StaticResource Search}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Triggers>
+                                <EventTrigger RoutedEvent="GotKeyboardFocus">
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SearchBox" Storyboard.TargetProperty="Width" To="360" Duration="0:0:0.38">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard></BeginStoryboard>
+                                </EventTrigger>
+                                <EventTrigger RoutedEvent="LostKeyboardFocus">
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SearchBox" Storyboard.TargetProperty="Width" To="240" Duration="0:0:0.42">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard></BeginStoryboard>
+                                </EventTrigger>
+                            </TextBox.Triggers>
+                        </TextBox>
                         <Button Style="{StaticResource IconBtn}" Content="&#xE894;" Width="28" Height="28" FontSize="9" HorizontalAlignment="Right"
                                 Margin="0,0,4,0" Command="{Binding ClearSearchCommand}"
                                 Visibility="{Binding HasSearch, Converter={StaticResource B2V}}"/>
                     </Grid>
 
-                    <Button Margin="10,0,0,0" Command="{Binding PageCommand}" CommandParameter="3" ToolTip="პარამეტრები" Content="&#xE713;">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource IconBtn}">
-                                <Setter Property="Width" Value="36"/>
-                                <Setter Property="Height" Value="36"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsSettings}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Accent}"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
+                    <Button Style="{StaticResource GearBtn}" Margin="10,0,0,0" Command="{Binding PageCommand}" CommandParameter="3"
+                            ToolTip="პარამეტრები" Content="&#xE713;"/>
                 </StackPanel>
             </Grid>
 

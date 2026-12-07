@@ -60,6 +60,7 @@ public sealed class AppVM : Bindable
     public string StageText => IsSoon ? "მალე დარელიზდება" : IsBeta ? "სატესტო რეჟიმში" : "გამოყენებისთვის მზა";
     public Brush StageBrush => Frozen(IsSoon ? Rgb(0x8F, 0xA8, 0xC8) : IsBeta ? Rgb(0xD6, 0xA8, 0x5C) : Rgb(0x7F, 0xB8, 0x8A));
     public Brush StageBackground => Frozen(IsSoon ? Rgb(0x8F, 0xA8, 0xC8, 0x14) : IsBeta ? Rgb(0xD6, 0xA8, 0x5C, 0x14) : Rgb(0x7F, 0xB8, 0x8A, 0x12));
+    public Brush StageLine => Frozen(IsSoon ? Rgb(0x8F, 0xA8, 0xC8, 0x66) : IsBeta ? Rgb(0xD6, 0xA8, 0x5C, 0x66) : Rgb(0x7F, 0xB8, 0x8A, 0x59));
     public string StageNote => IsSoon ? "ეს პროგრამა მალე დარელიზდება. ჩამოტვირთვა ჯერ გამორთულია."
                                : IsBeta ? "პროგრამა სატესტო რეჟიმშია — შესაძლოა ხარვეზები გამოჩნდეს. რჩევას ან შეცდომებს გვატყობინე."
                                : "";
@@ -154,6 +155,15 @@ public sealed class AppVM : Bindable
     public string LatestSummary => Latest == null ? Description : (Notes.Summary(Latest.Body) is { Length: > 0 } s ? s : Description);
     public string LatestVersionText => Latest == null ? "—" : "v" + Latest.Version;
     public string InstalledVersionText => IsInstalled && _installedTag != "0" ? "v" + VersionUtil.Clean(_installedTag) : "—";
+
+    /// <summary>Segoe MDL2 glyph that says what the status means at a glance.</summary>
+    public string BadgeGlyph =>
+        _busy ? "\uE895"
+        : IsSoon && !IsInstalled ? "\uE916"
+        : HasUpdate ? "\uE74A"
+        : IsInstalled ? "\uE73E"
+        : Latest != null ? "\uE896"
+        : "\uE711";
 
     public string BadgeText =>
         _busy ? "მიმდინარეობს"
@@ -294,7 +304,7 @@ public sealed class AppVM : Bindable
         {
             nameof(IsLoading), nameof(IsInstalled), nameof(InstalledTag), nameof(HasUpdate), nameof(Unavailable),
             nameof(VersionText), nameof(StatusText), nameof(PrimaryText), nameof(PrimaryBrush), nameof(PrimaryForeground), nameof(PrimaryBorder),
-            nameof(BadgeText), nameof(BadgeBackground), nameof(BadgeForeground), nameof(SizeText), nameof(UpdatedText),
+            nameof(BadgeText), nameof(BadgeGlyph), nameof(BadgeBackground), nameof(BadgeForeground), nameof(SizeText), nameof(UpdatedText),
             nameof(UpdatedAgo), nameof(InstalledText), nameof(LatestSummary), nameof(LatestVersionText), nameof(InstalledVersionText),
             nameof(PrimaryEnabledUi),
         }) Raise(n);
