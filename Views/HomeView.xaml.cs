@@ -217,6 +217,7 @@ public partial class HomeView : UserControl
         _cx += (_tx - _cx) * 0.075;
         _cy += (_ty - _cy) * 0.075;
         IconShift.X = -_cx * 56; IconShift.Y = -_cy * 36;
+        DemoShift.X = -_cx * 90; DemoShift.Y = -_cy * 52;
         AmbientShift.X = -_cx * 34; AmbientShift.Y = -_cy * 22;
         TextShift.X = _cx * 14; TextShift.Y = _cy * 8;
     }

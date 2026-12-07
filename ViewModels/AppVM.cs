@@ -155,7 +155,7 @@ public sealed class AppVM : Bindable
     public string UpdatedText => Latest == null ? "—" : Ka.Date(Latest.Published);
     public string UpdatedAgo => Latest == null ? "" : Ka.Ago(Latest.Published);
     public string InstalledText => _installedAt == null ? (IsInstalled ? "დაინსტალირებულია" : "—") : Ka.Date(_installedAt.Value);
-    public string LatestSummary => Latest == null ? Description : (Notes.Summary(Latest.Body) is { Length: > 0 } s ? s : Description);
+    public string LatestSummary => Latest == null ? Description : (Notes.Summary(Latest.Body) is { Length: > 0 } s && !s.Contains("http", StringComparison.OrdinalIgnoreCase) && !s.StartsWith("Full Changelog", StringComparison.OrdinalIgnoreCase) ? s : Description);
     public string LatestVersionText => Latest == null ? "—" : "v" + Latest.Version;
     public string InstalledVersionText => IsInstalled && _installedTag != "0" ? "v" + VersionUtil.Clean(_installedTag) : "—";
 

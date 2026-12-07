@@ -92,6 +92,12 @@
                     </Grid>
                 </Viewbox>
 
+                <!-- live demo of what the app does, floating over the icon's lower corner -->
+                <c:DemoCard x:Name="Demo" AppId="{Binding Id}" Accent="{Binding AccentColor}"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,58,78">
+                    <c:DemoCard.RenderTransform><TranslateTransform x:Name="DemoShift"/></c:DemoCard.RenderTransform>
+                </c:DemoCard>
+
                 <!-- text -->
                 <StackPanel x:Name="HeroText" VerticalAlignment="Center" Margin="48,56,520,52">
                     <StackPanel.RenderTransform><TranslateTransform x:Name="TextShift"/></StackPanel.RenderTransform>
