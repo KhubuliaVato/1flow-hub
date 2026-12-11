@@ -64,7 +64,16 @@ public partial class App : Application
         bool startHidden = e.Args.Contains("--tray") && settings.CloseToTray;
         if (!startHidden || snapshot != null) _window.Show();
 
+        // ფანჯარაზე დაბრუნებისას ვამოწმებთ, თუ ბოლო შემოწმებიდან 15 წუთი გავიდა
+        _window.Activated += async (_, _) => await _vm.CheckQuietlyAsync(TimeSpan.FromMinutes(15));
+        _vm.NewUpdates += text =>
+        {
+            if (_window.IsVisible && _window.WindowState != WindowState.Minimized) _vm.Toast(text);
+            else _tray?.Balloon("1Flow HUB", text);
+        };
+
         await _vm.LoadAsync();
+        if (snapshot == null) _vm.StartAutoCheck();
 
         // developer/test switches: --page=1  --details=<app id>
         foreach (var a in e.Args)

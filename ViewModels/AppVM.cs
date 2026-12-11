@@ -235,6 +235,29 @@ public sealed class AppVM : Bindable
         _ = LoadIconAsync();
     }
 
+    /// <summary>ფონური შემოწმება: ბარათს "იტვირთება"-ში არ აგდებს და არაფერს ცვლის, თუ სიახლე არ არის.
+    /// true — რელიზები ან დაინსტალირებული ვერსია შეიცვალა.</summary>
+    public async Task<bool> CheckAsync()
+    {
+        if (IsSoon || _busy || _loading) return false;
+        var rels = await GitHub.GetReleasesAsync(Entry.RepoOwner, Entry.RepoName, 5);
+        if (rels == null || _busy) return false;
+
+        var rec = Installer.GetInstalled(Id);
+        var installed = rec?.Tag ?? (Installer.FindExe(Id, Entry.ExecutableName) != null ? "0" : null);
+        static string Key(IEnumerable<ReleaseInfo> list) => string.Join("|", list.Select(r => r.Tag + "·" + r.Body.Length));
+        if (Key(rels) == Key(_releases) && installed == _installedTag) return false;
+
+        _releases = rels;
+        _installedAt = rec?.InstalledAt;
+        _installedTag = installed;
+        Tabs = _releases.Select(r => new ReleaseTab { Tag = r.Tag, Release = r }).ToList();
+        if (Tabs.Count > 0) SelectTab(Tabs[0]);
+        Raise(nameof(Tabs)); Raise(nameof(Releases)); Raise(nameof(Latest));
+        RaiseState();
+        return true;
+    }
+
     private async Task LoadIconAsync()
     {
         if (_icon != null || string.IsNullOrWhiteSpace(Entry.IconUrl)) return;

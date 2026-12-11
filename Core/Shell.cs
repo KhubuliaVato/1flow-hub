@@ -116,6 +116,7 @@ public sealed class Tray : IDisposable
             ContextMenuStrip = menu,
             Icon = LoadIcon(),
         };
+        _icon.BalloonTipClicked += (_, _) => show();
         _icon.MouseClick += (_, e) =>
         {
             if (e.Button == System.Windows.Forms.MouseButtons.Left) show();

@@ -44,6 +44,15 @@ public sealed class MainVM : Bindable
     private bool _updatingAll;
     private AppVM? _hero;
 
+    // ── periodic background check
+    private static readonly TimeSpan AutoEvery = TimeSpan.FromMinutes(30);
+    private readonly DispatcherTimer _autoTimer = new() { Interval = AutoEvery };
+    private readonly HashSet<string> _announced = new();
+    private DateTime _lastCheck = DateTime.MinValue;
+    private bool _checking;
+    /// <summary>Fired once per newly found app version.</summary>
+    public event Action<string>? NewUpdates;
+
     public AppSettings Settings { get; }
     public ObservableCollection<AppVM> Apps { get; } = new();
     public ObservableCollection<FeedItem> Feed { get; } = new();
@@ -59,6 +68,7 @@ public sealed class MainVM : Bindable
     {
         Settings = settings;
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastOn = false; };
+        _autoTimer.Tick += async (_, _) => await CheckQuietlyAsync();
 
         Library = CollectionViewSource.GetDefaultView(Apps);
         Library.Filter = o => o is AppVM a && a.Matches(_search) && _filter switch
@@ -210,6 +220,8 @@ public sealed class MainVM : Bindable
 
             await Task.WhenAll(Apps.Select(a => a.RefreshAsync(force)));
             RebuildDerived();
+            _lastCheck = DateTime.Now;
+            foreach (var a in Apps.Where(a => a.HasUpdate)) _announced.Add($"{a.Id}@{a.Latest!.Version}");
 
             if (Settings.CheckUpdatesOnStart || force) await CheckHubAsync(force);
             if (force) Toast(GitHub.Online ? "განახლებულია" : "ინტერნეტი მიუწვდომელია — ნაჩვენებია შენახული მონაცემები");
@@ -231,13 +243,49 @@ public sealed class MainVM : Bindable
         }
     }
 
-    public async Task CheckHubAsync(bool force = false)
+    public void StartAutoCheck() => _autoTimer.Start();
+
+    /// <summary>ფონური შემოწმება — ტაიმერით ან ფანჯარაზე დაბრუნებისას. minAge: თუ ამაზე ახლახან შემოწმდა, გამოტოვებს.</summary>
+    public async Task CheckQuietlyAsync(TimeSpan? minAge = null)
     {
+        if (_checking || IsLoading || UpdatingAll || HubBusy || Apps.Count == 0) return;
+        if (minAge is { } age && DateTime.Now - _lastCheck < age) return;
+
+        _checking = true;
+        try
+        {
+            _lastCheck = DateTime.Now;
+            var changed = await Task.WhenAll(Apps.Select(a => a.CheckAsync()));
+            if (changed.Any(c => c))
+            {
+                RebuildDerived();
+                CommandManager.InvalidateRequerySuggested();
+            }
+            else
+            {
+                Raise(nameof(IsOnline)); Raise(nameof(ConnectionText)); Raise(nameof(SyncText));
+            }
+
+            var fresh = Apps.Where(a => a.HasUpdate && _announced.Add($"{a.Id}@{a.Latest!.Version}"))
+                            .Select(a => $"{a.Name} v{a.Latest!.Version}").ToList();
+            if (fresh.Count > 0) NewUpdates?.Invoke("ახალი ვერსია: " + string.Join(", ", fresh));
+
+            if (Settings.CheckUpdatesOnStart) await CheckHubAsync(quiet: true);
+        }
+        catch (Exception ex) { Log.Error(ex); }
+        finally { _checking = false; }
+    }
+
+    public async Task CheckHubAsync(bool force = false, bool quiet = false)
+    {
+        var before = _hubUpdate?.rel.Version;
         _hubUpdate = await SelfUpdater.CheckAsync(Settings, force);
         Raise(nameof(HasHubUpdate)); Raise(nameof(HubUpdateText));
         RaiseStatus();
         CommandManager.InvalidateRequerySuggested();
-        if (_hubUpdate != null) Toast($"HUB-ის ახალი ვერსია: v{_hubUpdate.Value.rel.Version}");
+        // ფონურ შემოწმებაზე ერთსა და იმავე ვერსიას ხელახლა არ ვახსენებთ
+        if (_hubUpdate != null && (!quiet || _hubUpdate.Value.rel.Version != before))
+            Toast($"HUB-ის ახალი ვერსია: v{_hubUpdate.Value.rel.Version}");
     }
 
     private void RaiseStatus()
